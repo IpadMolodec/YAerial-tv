@@ -2,7 +2,11 @@
 
 <img src="docs/brand/icon.png" width="96" alt="Aerial 图标">
 
-# Aerial
+# Yaerial TV
+
+> **Yaerial TV** — экспериментальный форк [Aerial](https://github.com/pengchujin/aerial-tv). Мы сохраняем проверенную основу Android TV launcher, но развиваем другой интерфейс: лента контента, продолжение просмотра, правая навигация «Рабочий стол / Магазин приложений» и динамический фон из превью выбранного видео. Эти функции находятся в разработке и не входят в исходную сборку Aerial.
+
+> **Yaerial TV** is an experimental Aerial fork. The upstream project and its contributors remain credited; this fork will develop a Yandex-TV-inspired, ad-free home experience.
 
 **给国产电视的一块干净桌面。**
 
