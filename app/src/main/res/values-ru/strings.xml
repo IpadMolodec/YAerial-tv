@@ -237,6 +237,11 @@
     <string name="st_navigation">Панель навигации</string>
     <string name="st_navigation_hint">Показывать или скрывать панель навигации слева на главном экране.</string>
     <string name="st_columns">Приложений в ряду</string>
+    <string name="st_app_shape">Форма приложений</string>
+    <string name="st_app_shape_hint">Выберите форму плиток на главном экране.</string>
+    <string name="st_shape_rectangular">Прямоугольная</string>
+    <string name="st_shape_square">Квадратная</string>
+    <string name="st_shape_circle">Круглая</string>
     <string name="st_columns_hint">Сколько приложений помещается в ряд на главном экране и в папках. Можно выбрать от 2 до 14.</string>
     <string name="st_peek">Второй ряд</string>
     <string name="st_peek_show">Выглядывает</string>

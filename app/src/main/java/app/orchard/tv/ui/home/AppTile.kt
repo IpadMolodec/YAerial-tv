@@ -24,6 +24,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -96,6 +97,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import app.orchard.tv.settings.AerialSettings
+import app.orchard.tv.settings.AppTileShape
 import app.orchard.tv.settings.FocusStyle
 import app.orchard.tv.system.Sounds
 import app.orchard.tv.ui.components.isSelect
@@ -152,6 +154,7 @@ fun AppTile(
     app: AppEntry,
     width: Dp,
     height: Dp,
+    shape: AppTileShape = AerialSettings.appShape,
     focusRequester: FocusRequester,
     enabled: Boolean,
     moving: Boolean,
@@ -171,6 +174,8 @@ fun AppTile(
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
+    val tileCorner = if (shape == AppTileShape.Circle) width / 2 else Corner
+    val tileClipShape = if (shape == AppTileShape.Circle) CircleShape else RoundedCornerShape(Corner)
 
     var focused by remember { mutableStateOf(false) }
     // Once per tile: a focused one drawn from its artwork before its face was made (issue #654).
@@ -274,7 +279,7 @@ fun AppTile(
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     },
             ) {
-                val shadow = tileShadow(size.width.roundToInt(), size.height.roundToInt(), Corner.toPx(), ShadowBlur.toPx())
+                val shadow = tileShadow(size.width.roundToInt(), size.height.roundToInt(), tileCorner.toPx(), ShadowBlur.toPx())
                 translate(-shadow.ext, -shadow.ext) { drawImage(shadow.image) }
             }
         }
@@ -298,7 +303,7 @@ fun AppTile(
                     cameraDistance = 14f * density
                     // The plain rounded rect holds the continuous outline the tile draws itself,
                     // and the hardware clips to it for free.
-                    shape = RoundedCornerShape(Corner)
+                    shape = tileClipShape
                     clip = true
                 }
                 .focusRequester(focusRequester)
@@ -520,7 +525,7 @@ fun AppTile(
             ) {
                 // The frame grows out from the tile to its place: drawn at its full gap, pulled in
                 // by what the gap still lacks.
-                val frame = ringFrame(size.width.roundToInt(), size.height.roundToInt(), Corner.toPx(), RingGap.toPx(), RingWidth.toPx(), 1.dp.toPx())
+                val frame = ringFrame(size.width.roundToInt(), size.height.roundToInt(), tileCorner.toPx(), RingGap.toPx(), RingWidth.toPx(), 1.dp.toPx())
                 val e = frame.ext - RingGap.toPx() * 0.6f * (1f - ringIn)
                 translate(-e, -e) {
                     scale((size.width + 2 * e) / frame.image.width, (size.height + 2 * e) / frame.image.height, pivot = Offset.Zero) {
@@ -626,7 +631,7 @@ object TileFaces {
      */
     suspend fun prepare(arts: List<TileArt>, screenW: Int, density: Float, focused: Boolean = false) = coroutineScope {
         val tileW = restTileWidth((screenW / density).dp, AerialSettings.homeColumns).value * density
-        val tileH = tileW * 9f / 16f
+        val tileH = if (AerialSettings.appShape == AppTileShape.Rectangular) tileW * 9f / 16f else tileW
         val w = tileW.roundToInt()
         val h = tileH.roundToInt()
         val fw = if (focused) focusedPx(tileW) else w

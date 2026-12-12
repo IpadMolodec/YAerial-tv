@@ -76,6 +76,7 @@ import app.orchard.tv.R
 import app.orchard.tv.system.HomeStatus
 import app.orchard.tv.guard.HomeGuardService
 import app.orchard.tv.settings.AerialSettings
+import app.orchard.tv.settings.AppTileShape
 import app.orchard.tv.settings.ClockHours
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.settings.RestrictedKind
@@ -246,6 +247,15 @@ fun WallpaperSheet(
                         R.string.st_columns, stringResource(R.string.st_columns_hint), note,
                         AerialSettings.HOME_COLUMNS.map { it to it.toString() },
                         AerialSettings.homeColumns, AerialSettings::chooseHomeColumns,
+                    )
+                    Choices(
+                        R.string.st_app_shape, stringResource(R.string.st_app_shape_hint), note,
+                        listOf(
+                            AppTileShape.Rectangular to R.string.st_shape_rectangular,
+                            AppTileShape.Square to R.string.st_shape_square,
+                            AppTileShape.Circle to R.string.st_shape_circle,
+                        ),
+                        AerialSettings.appShape, AerialSettings::chooseAppShape,
                     )
                     Choices(
                         R.string.st_plate, stringResource(R.string.st_plate_hint), note,

@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,7 @@ internal fun YaerialNavigationRail(
     selected: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    homeFocusRequester: FocusRequester? = null,
 ) {
     Column(
         modifier = modifier.width(78.dp).fillMaxHeight(0.48f),
@@ -59,6 +61,7 @@ internal fun YaerialNavigationRail(
             glyph = Glyph.Home,
             selected = selected == 0,
             onClick = { onSelect(0) },
+            focusRequester = homeFocusRequester,
         )
         YaerialNavigationItem(
             label = "Магазин",
@@ -81,9 +84,11 @@ private fun YaerialNavigationItem(
     glyph: Glyph,
     selected: Boolean,
     onClick: () -> Unit,
+    focusRequester: FocusRequester? = null,
 ) {
     Pressable(
         onClick = onClick,
+        focusRequester = focusRequester,
         focusedScale = 1.06f,
         label = label,
         modifier = Modifier.fillMaxWidth().height(76.dp),

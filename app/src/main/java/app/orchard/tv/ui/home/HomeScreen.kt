@@ -78,6 +78,7 @@ import app.orchard.tv.Overlay
 import app.orchard.tv.WallpaperFocus
 import app.orchard.tv.R
 import app.orchard.tv.settings.AerialSettings
+import app.orchard.tv.settings.AppTileShape
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.guard.KidsWatch
 import app.orchard.tv.apps.AppEntry
@@ -171,12 +172,12 @@ internal fun gridGap(columns: Int): Dp = when {
 internal fun restTileWidth(screenW: Dp, columns: Int): Dp = (screenW - GridMargin * 2 - gridGap(columns) * (columns - 1)) / columns
 
 /** Grid geometry for the screen at hand. On a 1080p TV this is a 960×540 dp canvas. */
-private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Boolean, plateNames: Boolean, peek: Boolean, plate: Boolean, largeClock: Boolean, clockRight: Boolean, startInset: Dp) {
+private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Boolean, plateNames: Boolean, peek: Boolean, plate: Boolean, largeClock: Boolean, clockRight: Boolean, shape: AppTileShape, startInset: Dp) {
     val margin = GridMargin
     val startMargin = GridMargin + startInset
     val gap = gridGap(columns)
     val tileW = restTileWidth(screenW, columns)
-    val tileH = tileW * 9f / 16f
+    val tileH = if (shape == AppTileShape.Rectangular) tileW * 9f / 16f else tileW
     val pitchX = tileW + gap
     val pitchY = tileH + 50.dp
 
@@ -305,6 +306,7 @@ fun HomeScreen(
     val requesters = remember { HashMap<String, FocusRequester>() }
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
     val pillRequester = remember { FocusRequester() }
+    val navigationHomeRequester = remember { FocusRequester() }
     val appContext = LocalContext.current
     val firmwareInputPanel = remember {
         SystemProbe.tclInputPanel(appContext) != null || SystemProbe.coocaaInputPanel(appContext) ||
@@ -322,6 +324,7 @@ fun HomeScreen(
     var lastFocusedIndex by remember { mutableStateOf(0) }
     val focusedIndex = apps.indexOfFirst { it.key == focusedKey }
     val columns = AerialSettings.homeColumns
+    val appShape = AerialSettings.appShape
     val focusedRow = if (pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
     // Kids mode's lock covers Home: nothing under it takes focus.
     val kidsLock = if (Restricted.active) Restricted.lock else null
@@ -443,6 +446,7 @@ fun HomeScreen(
     // (issue #60), and then it stays where the finger left it until the next key press.
     val scroll = remember { Animatable(0f) }
     var dragged by remember { mutableStateOf(false) }
+    var lastColumns by remember { mutableStateOf(columns) }
     val movingNow by rememberUpdatedState(moving)
 
     fun focusApp(index: Int) {
@@ -534,6 +538,17 @@ fun HomeScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                if (e.type == KeyEventType.KeyDown &&
+                    e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
+                    overlay == Overlay.None && moving == null && kidsLock == null &&
+                    AerialSettings.showNavigation && !Restricted.active &&
+                    focusedIndex >= 0 && focusedIndex % columns == 0
+                ) {
+                    focusedKey = null
+                    pillFocused = false
+                    runCatching { navigationHomeRequester.requestFocus() }
+                    return@onPreviewKeyEvent true
+                }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
                     NativeKeyEvent.KEYCODE_MENU -> {
@@ -592,8 +607,8 @@ fun HomeScreen(
         val clockRightNow = AerialSettings.clockRight
         val navigationInset = if (AerialSettings.showNavigation) 92.dp else 0.dp
         val contentWidth = (maxWidth - 104.dp - navigationInset).coerceAtLeast(600.dp)
-        val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, navigationInset) {
-            GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, navigationInset)
+        val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset) {
+            GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset)
         }
         val collapsePx = with(density) { metrics.collapse.toPx() }
 
@@ -609,7 +624,17 @@ fun HomeScreen(
         LaunchedEffect(maxScroll) { scroll.updateBounds(0f, maxScroll) }
         val pastShelf by remember(collapsePx) { derivedStateOf { scroll.value > collapsePx / 2 } }
         val decay = rememberSplineBasedDecay<Float>()
-        LaunchedEffect(target, dragged) {
+        LaunchedEffect(target, dragged, columns) {
+            if (columns != lastColumns) {
+                // A changed column count invalidates the old row geometry. Discard any finger-drag
+                // offset and settle directly on the new focused row instead of keeping a stale offset.
+                lastColumns = columns
+                dragged = false
+                scroll.snapTo(target)
+                withFrameNanos { }
+                focusedKey?.let { key -> runCatching { requester(key).requestFocus() } }
+                return@LaunchedEffect
+            }
             if (dragged) return@LaunchedEffect
             if (reduced) scroll.snapTo(target)
             // A spring keeps its velocity when a quick second press retargets it mid-flight. At 170
@@ -846,6 +871,7 @@ fun HomeScreen(
                             app = app,
                             width = metrics.tileW,
                             height = metrics.tileH,
+                            shape = appShape,
                             focusRequester = requester(app.key),
                             enabled = gridEnabled,
                             moving = moving == app.key,
@@ -923,6 +949,7 @@ fun HomeScreen(
         if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             YaerialNavigationRail(
                 selected = yaerialPage,
+                homeFocusRequester = navigationHomeRequester,
                 onSelect = { page ->
                     if (page == 2) {
                         yaerialPage = 0

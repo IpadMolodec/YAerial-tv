@@ -14,6 +14,14 @@ import app.orchard.tv.system.DeviceClass
 import app.orchard.tv.wallpaper.AerialQuality
 import java.security.MessageDigest
 
+enum class AppTileShape(val key: String) {
+    Rectangular("rectangular"), Square("square"), Circle("circle");
+
+    companion object {
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Rectangular
+    }
+}
+
 /**
  * How the focused app shows itself, named after tvOS's Accessibility > Increase Contrast > Focus Style.
  *
@@ -121,6 +129,10 @@ object AerialSettings {
      * Apps a row on Home: [HOME_COLUMNS]. Folders follow the same setting.
      */
     private var chosenColumns by mutableIntStateOf(DEFAULT_HOME_COLUMNS)
+
+    /** Shape of app tiles on Home. */
+    private var chosenAppShape by mutableStateOf(AppTileShape.Rectangular)
+    val appShape: AppTileShape get() = chosenAppShape
 
     /** The number chosen; [Restricted.COLUMNS] in Kids and Elders mode, for bigger tiles from the sofa. */
     val homeColumns: Int get() = if (Restricted.active) Restricted.COLUMNS else chosenColumns
@@ -255,6 +267,7 @@ object AerialSettings {
         showNavigation = prefs.getBoolean("show_navigation", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
+        chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
         clockRight = prefs.getBoolean("clock_right", false)
         largeClock = prefs.getBoolean("large_clock", false)
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
@@ -335,6 +348,11 @@ object AerialSettings {
         if (columns !in HOME_COLUMNS) return
         chosenColumns = columns
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putInt("home_columns", columns) }
+    }
+
+    fun chooseAppShape(shape: AppTileShape) {
+        chosenAppShape = shape
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("app_shape", shape.key) }
     }
 
     fun choosePeekNextRow(on: Boolean) {
