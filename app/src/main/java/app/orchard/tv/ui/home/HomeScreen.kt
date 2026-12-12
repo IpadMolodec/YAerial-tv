@@ -904,11 +904,13 @@ fun HomeScreen(
         if (yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible) {
             YaerialStoreLanding(Modifier.fillMaxSize())
         }
-        YaerialNavigationRail(
-            selected = yaerialPage,
-            onSelect = { page -> yaerialPage = page },
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
-        )
+        if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
+            YaerialNavigationRail(
+                selected = yaerialPage,
+                onSelect = { page -> yaerialPage = page },
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+            )
+        }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
 
         // The pill holds only the network and Control Center. The time joins it once the clock
