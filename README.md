@@ -24,19 +24,23 @@ Yaerial TV 基于 Aerial 开发，正在构建全新的电视主屏幕体验：�
 <img alt="Android TV 5.0+" src="https://img.shields.io/badge/Android%20TV-5.0%2B-3ddc84?style=flat-square&logo=android&logoColor=white">
 <a href="#lite"><img alt="Lite 4.0–4.4 测试版" src="https://img.shields.io/badge/Lite-4.0%E2%80%934.4%20%E6%B5%8B%E8%AF%95%E7%89%88-f5a623?style=flat-square&logo=android&logoColor=white"></a>
 
-![Aerial 首页](site/img/home.jpg)
+![上游 Aerial 主屏幕示例](site/img/home.jpg)
 
-| 电视自带的桌面 | 换上 Aerial 之后 |
+> **截图说明：** 下方图片目前展示的是上游 Aerial 的原始界面，仅用于说明项目的技术起点，并不代表 Yaerial TV 已完成的新界面。Yaerial 的实际界面将在功能实现后替换为项目自己的截图。
+
+| 原电视桌面（上游项目对比图） | 上游 Aerial 主屏幕 |
 |:---:|:---:|
-| <img src="site/img/stock-xiaomi.jpg" alt="电视自带的桌面：满屏剧集推荐、会员和限免角标"> | <img src="site/img/home.jpg" alt="Aerial 首页"> |
+| <img src="site/img/stock-xiaomi.jpg" alt="上游项目展示的电视原生桌面"> | <img src="site/img/home.jpg" alt="上游 Aerial 主屏幕示例，非 Yaerial TV 实际界面"> |
 
 </div>
 
-## 功能
+## 功能与界面参考
+
+以下截图同样来自上游 Aerial，展示的是现有基础功能；Yaerial TV 的新首页、继续观看区域、右侧导航和应用商店尚未完成。
 
 <p align="center">
-  <img src="site/img/focus.jpg" width="49%" alt="第一排的玻璃底板">
-  <img src="site/img/grid.jpg" width="49%" alt="往下滚动后的应用网格，中间有一个文件夹">
+  <img src="site/img/focus.jpg" width="49%" alt="上游 Aerial：第一排的玻璃底板">
+  <img src="site/img/grid.jpg" width="49%" alt="上游 Aerial：往下滚动后的应用网格，中间有一个文件夹">
 </p>
 
 - **首页**：常用的一排 App 放在屏幕下方的玻璃底板上，往下是全部 App。小米「应用中心」「米家」这类藏起来的系统 App 也在。
@@ -49,13 +53,13 @@ Yaerial TV 基于 Aerial 开发，正在构建全新的电视主屏幕体验：�
 - **个性化**：每排 4、5 或 6 个 App，单排或双排、时钟大小和位置、App 名称、焦点样式、按键声音，都能改。
 
 <p align="center">
-  <img src="site/img/folder.jpg" width="49%" alt="打开的文件夹">
-  <img src="site/img/control-center.jpg" width="49%" alt="控制中心">
+  <img src="site/img/folder.jpg" width="49%" alt="上游 Aerial：打开的文件夹">
+  <img src="site/img/control-center.jpg" width="49%" alt="上游 Aerial：控制中心">
 </p>
 
 <p align="center">
-  <img src="site/img/screensaver-aerial.jpg" width="49%" alt="航拍屏保">
-  <img src="site/img/columns.jpg" width="49%" alt="个性化：每排 App 选 4、5 或 6 个">
+  <img src="site/img/screensaver-aerial.jpg" width="49%" alt="上游 Aerial：航拍屏保">
+  <img src="site/img/columns.jpg" width="49%" alt="上游 Aerial：个性化布局设置">
 </p>
 
 ## 安装
