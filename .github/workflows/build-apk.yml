@@ -31,15 +31,24 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - name: Build APKs
+      - name: Build Standard APK
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleStandardDebug
+      - name: Name APK with project version
+        shell: bash
+        run: |
+          VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION"
+          APK="$(find app/build/outputs/apk/standard/debug -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mkdir -p dist
+          cp "$APK" "dist/Yaerial-TV-v${VERSION}.apk"
+          echo "Built Yaerial TV v${VERSION}"
       - name: Upload Standard APK
         uses: actions/upload-artifact@v4
         with:
-          name: yaerial-tv-standard-debug
-          path: |
-            app/build/outputs/apk/standard/debug/*.apk
+          name: Yaerial-TV-v0.1.0
+          path: dist/Yaerial-TV-v*.apk
           if-no-files-found: error
           retention-days: 14
