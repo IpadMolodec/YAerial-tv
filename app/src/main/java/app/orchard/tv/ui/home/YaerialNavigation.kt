@@ -23,6 +23,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
@@ -113,6 +116,12 @@ private fun YaerialNavigationItem(
 
 @Composable
 internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
+    var selectedCategory by remember { mutableIntStateOf(0) }
+    val categories = listOf(
+        Triple("Видео", "Приложения для просмотра", "Видеоприложения и онлайн-кинотеатры."),
+        Triple("Музыка", "Аудиосервисы", "Музыкальные приложения и интернет-радио."),
+        Triple("Инструменты", "Полезные утилиты", "Приложения для настройки и обслуживания телевизора."),
+    )
     Box(modifier.background(Color(0xE90A101B))) {
         Column(
             modifier = Modifier.align(Alignment.CenterStart)
@@ -122,41 +131,85 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
         ) {
             BasicText("Магазин приложений", style = Type.Title.copy(color = Color.White))
             BasicText(
-                "Единый каталог приложений для телевизора.",
+                "Выберите категорию",
                 style = Type.Headline.copy(color = Color.White.copy(alpha = 0.78f)),
             )
             Row(
-                modifier = Modifier.padding(top = 18.dp),
+                modifier = Modifier.padding(top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                StoreCategoryCard("Видео", "Приложения для просмотра", 0)
-                StoreCategoryCard("Музыка", "Аудиосервисы", 65)
-                StoreCategoryCard("Инструменты", "Полезные утилиты", 130)
+                categories.forEachIndexed { index, category ->
+                    StoreCategoryCard(
+                        title = category.first,
+                        subtitle = category.second,
+                        selected = selectedCategory == index,
+                        delayMillis = index * 65,
+                        onClick = { selectedCategory = index },
+                    )
+                }
             }
-            BasicText(
-                "Каталог пока разрабатывается. Установка будет запускаться только через системное подтверждение Android.",
-                style = Type.Caption.copy(color = Color.White.copy(alpha = 0.62f)),
-            )
+            Column(
+                modifier = Modifier.padding(top = 8.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.07f))
+                    .padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BasicText(
+                    categories[selectedCategory].first,
+                    style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                )
+                BasicText(
+                    categories[selectedCategory].third,
+                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)),
+                )
+                BasicText(
+                    "Каталог приложений для этой категории ещё готовится.",
+                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.52f)),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun StoreCategoryCard(title: String, subtitle: String, delayMillis: Int) {
+private fun StoreCategoryCard(
+    title: String,
+    subtitle: String,
+    selected: Boolean,
+    delayMillis: Int,
+    onClick: () -> Unit,
+) {
     AnimatedVisibility(
         visible = true,
         enter = fadeIn(tween(durationMillis = 220, delayMillis = delayMillis)) +
             scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)),
     ) {
-        Column(
-            modifier = Modifier.width(176.dp).height(104.dp)
-                .clip(RoundedCornerShape(18.dp))
-                .background(Color.White.copy(alpha = 0.09f))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            BasicText(title, style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
-            BasicText(subtitle, style = Type.Caption.copy(color = Color.White.copy(alpha = 0.68f)))
+        Pressable(
+            onClick = onClick,
+            focusedScale = 1.045f,
+            label = "$title, категория магазина",
+            modifier = Modifier.width(176.dp).height(104.dp),
+        ) { state ->
+            val cardColor by animateColorAsState(
+                targetValue = when {
+                    selected -> Color(0xFF365D91).copy(alpha = 0.72f)
+                    state.focused -> Color.White.copy(alpha = 0.16f)
+                    else -> Color.White.copy(alpha = 0.09f)
+                },
+                animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                label = "storeCategoryColor",
+            )
+            Column(
+                modifier = Modifier.fillMaxSize()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(cardColor)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                BasicText(title, style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+                BasicText(subtitle, style = Type.Caption.copy(color = Color.White.copy(alpha = 0.76f)))
+            }
         }
     }
 }
