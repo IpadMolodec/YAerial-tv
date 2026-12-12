@@ -175,7 +175,7 @@ fun AppTile(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val tileCorner = if (tileShape == AppTileShape.Circle) width / 2 else Corner
-    val tileClipShape = if (shape == AppTileShape.Circle) CircleShape else RoundedCornerShape(Corner)
+    val tileClipShape = if (tileShape == AppTileShape.Circle) CircleShape else RoundedCornerShape(Corner)
 
     var focused by remember { mutableStateOf(false) }
     // Once per tile: a focused one drawn from its artwork before its face was made (issue #654).
