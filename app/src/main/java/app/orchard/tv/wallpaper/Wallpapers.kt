@@ -266,7 +266,13 @@ object Wallpapers {
     }
 
     fun select(id: String) {
+        val changed = selectedId != id
         selectedId = id
+        // Drop the previous image while the newly selected wallpaper is decoded.
+        if (changed) {
+            backdrop = null
+            frosted = null
+        }
         prefs.edit { putString("selected", id) }
         rebuildBackdrop()
     }
@@ -470,6 +476,7 @@ object Wallpapers {
                 if (wp?.kind == WallpaperKind.Live || wp?.kind == WallpaperKind.Video) picture to frost
                 else picture?.let(Images::shadeForHome) to frost
             }
+            if (selectedId != id) return@launch
             backdrop = bmp?.asImageBitmap()
             frosted = frost?.asImageBitmap()
             if (key != null && bmp != null && frost != null) {

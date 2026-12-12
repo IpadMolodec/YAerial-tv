@@ -238,6 +238,11 @@ fun WallpaperSheet(
                         AerialSettings.peekNextRow, AerialSettings::choosePeekNextRow,
                     )
                     Choices(
+                        R.string.st_navigation, stringResource(R.string.st_navigation_hint), note,
+                        listOf(true to R.string.st_on, false to R.string.st_off),
+                        AerialSettings.showNavigation, AerialSettings::chooseShowNavigation,
+                    )
+                    Choices(
                         R.string.st_columns, stringResource(R.string.st_columns_hint), note,
                         AerialSettings.HOME_COLUMNS.map { it to it.toString() },
                         AerialSettings.homeColumns, AerialSettings::chooseHomeColumns,

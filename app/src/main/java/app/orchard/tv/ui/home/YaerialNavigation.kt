@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -90,7 +91,7 @@ private fun YaerialNavigationItem(
         val active = selected || state.focused
         val backgroundColor by animateColorAsState(
             targetValue = if (selected) Color.White.copy(alpha = 0.22f)
-                else if (state.focused) Color.White.copy(alpha = 0.14f)
+                else if (state.focused) Color.White.copy(alpha = 0.24f)
                 else Color.Black.copy(alpha = 0.18f),
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
             label = "navigationBackground",
@@ -104,6 +105,7 @@ private fun YaerialNavigationItem(
             modifier = Modifier.fillMaxSize()
                 .clip(RoundedCornerShape(18.dp))
                 .background(backgroundColor)
+                .then(if (state.focused) Modifier.border(2.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(18.dp)) else Modifier)
                 .padding(vertical = 9.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

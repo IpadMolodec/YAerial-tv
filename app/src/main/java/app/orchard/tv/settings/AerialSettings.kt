@@ -114,9 +114,11 @@ object AerialSettings {
      */
     var oneRowHome by mutableStateOf(true); private set
 
+    /** Show the quick navigation rail on Home. */
+    var showNavigation by mutableStateOf(true); private set
+
     /**
-     * Apps a row on Home: [HOME_COLUMNS], five by default as Aerial always had, six as tvOS 26 lays
-     * them out, four for bigger tiles from the sofa. Folders follow it.
+     * Apps a row on Home: [HOME_COLUMNS]. Folders follow the same setting.
      */
     private var chosenColumns by mutableIntStateOf(DEFAULT_HOME_COLUMNS)
 
@@ -232,7 +234,7 @@ object AerialSettings {
     val lite: Boolean get() = effects == Effects.Lite || (effects == Effects.Auto && lowEnd)
     private const val DEFAULT_SCREENSAVER_MINUTES = 5
 
-    val HOME_COLUMNS = 4..6
+    val HOME_COLUMNS = 2..14
     private const val DEFAULT_HOME_COLUMNS = 5
 
     fun init(context: Context) {
@@ -250,6 +252,7 @@ object AerialSettings {
         pinSet = pinHash != null
         pinArrows = prefs.getBoolean("pin_arrows", false)
         oneRowHome = prefs.getBoolean("one_row_home", true)
+        showNavigation = prefs.getBoolean("show_navigation", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         clockRight = prefs.getBoolean("clock_right", false)
@@ -317,6 +320,11 @@ object AerialSettings {
 
     private fun hash(pin: String): String =
         MessageDigest.getInstance("SHA-256").digest("aerial:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
+
+    fun chooseShowNavigation(on: Boolean) {
+        showNavigation = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_navigation", on) }
+    }
 
     fun chooseOneRowHome(on: Boolean) {
         oneRowHome = on

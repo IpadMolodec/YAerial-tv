@@ -159,10 +159,12 @@ private val RowAboveTop = 72.dp
  * The gap between tiles for [columns] a row (AerialSettings.homeColumns): about a fifth of a tile,
  * as tvOS keeps it when it fits six, so four or six look like five scaled rather than packed.
  */
-internal fun gridGap(columns: Int): Dp = when (columns) {
-    4 -> 34.dp
-    6 -> 24.dp
-    else -> 28.dp
+internal fun gridGap(columns: Int): Dp = when {
+    columns <= 3 -> 38.dp
+    columns <= 4 -> 32.dp
+    columns <= 6 -> 24.dp
+    columns <= 9 -> 16.dp
+    else -> 8.dp
 }
 
 /** A tile's width at rest on a screen [screenW] wide; TileFaces works out the same size. */
@@ -916,7 +918,7 @@ fun HomeScreen(
         ) {
             YaerialStoreLanding(Modifier.fillMaxSize())
         }
-        if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
+        if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             YaerialNavigationRail(
                 selected = yaerialPage,
                 onSelect = { page ->
@@ -927,7 +929,7 @@ fun HomeScreen(
                         yaerialPage = page
                     }
                 },
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
             )
         }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
