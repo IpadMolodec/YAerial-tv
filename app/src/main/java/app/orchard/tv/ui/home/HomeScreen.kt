@@ -88,6 +88,8 @@ import app.orchard.tv.wallpaper.AerialFormats
 import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.Wallpapers
 import app.orchard.tv.ui.components.liquidGlass
+import app.orchard.tv.ui.home.YaerialNavigationRail
+import app.orchard.tv.ui.home.YaerialStoreLanding
 import app.orchard.tv.ui.theme.LocalReducedMotion
 import app.orchard.tv.ui.theme.Motion
 import app.orchard.tv.ui.theme.Type
@@ -308,6 +310,7 @@ fun HomeScreen(
     }
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
+    var yaerialPage by remember { mutableStateOf(0) }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -319,7 +322,7 @@ fun HomeScreen(
     val focusedRow = if (pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
     // Kids mode's lock covers Home: nothing under it takes focus.
     val kidsLock = if (Restricted.active) Restricted.lock else null
-    val gridEnabled = overlay == Overlay.None && kidsLock == null
+    val gridEnabled = overlay == Overlay.None && kidsLock == null && yaerialPage == 0
 
     // The aerial wallpaper's film, and how far it shows through.
     val filmCover = remember { Animatable(0f) }
@@ -578,8 +581,9 @@ fun HomeScreen(
         val hasPlate = AerialSettings.homePlate
         val largeClock = AerialSettings.largeClock
         val clockRightNow = AerialSettings.clockRight
-        val metrics = remember(maxWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow) {
-            GridMetrics(maxWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow)
+        val contentWidth = (maxWidth - 104.dp).coerceAtLeast(600.dp)
+        val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow) {
+            GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow)
         }
         val collapsePx = with(density) { metrics.collapse.toPx() }
 
@@ -783,7 +787,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .diagLayer("clock")
                             .align(if (clockRight) Alignment.TopEnd else Alignment.TopStart)
-                            .padding(horizontal = metrics.margin)
+                            .padding(start = metrics.margin, end = metrics.margin + 104.dp)
                             .padding(top = metrics.clockY)
                             // No offscreen buffer while it fades: it would be the clock's capBox, and the
                             // Chinese, the icon and the shadows above and below it were cut off (#727).
@@ -896,6 +900,15 @@ fun HomeScreen(
         }
 
         homeShot?.let { shot -> Canvas(Modifier.fillMaxSize()) { drawImage(shot) } }
+
+        if (yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible) {
+            YaerialStoreLanding(Modifier.fillMaxSize())
+        }
+        YaerialNavigationRail(
+            selected = yaerialPage,
+            onSelect = { page -> yaerialPage = page },
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+        )
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
 
         // The pill holds only the network and Control Center. The time joins it once the clock
@@ -904,7 +917,7 @@ fun HomeScreen(
         Row(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 28.dp, end = metrics.margin - 14.dp)
+                .padding(top = 28.dp, end = metrics.margin + 90.dp - 14.dp)
                 .graphicsLayer { alpha = if (overlay is Overlay.ControlCenter) 0f else 1f },
             verticalAlignment = Alignment.CenterVertically,
         ) {
