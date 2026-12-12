@@ -171,8 +171,9 @@ internal fun gridGap(columns: Int): Dp = when {
 internal fun restTileWidth(screenW: Dp, columns: Int): Dp = (screenW - GridMargin * 2 - gridGap(columns) * (columns - 1)) / columns
 
 /** Grid geometry for the screen at hand. On a 1080p TV this is a 960×540 dp canvas. */
-private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Boolean, plateNames: Boolean, peek: Boolean, plate: Boolean, largeClock: Boolean, clockRight: Boolean) {
+private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Boolean, plateNames: Boolean, peek: Boolean, plate: Boolean, largeClock: Boolean, clockRight: Boolean, startInset: Dp) {
     val margin = GridMargin
+    val startMargin = GridMargin + startInset
     val gap = gridGap(columns)
     val tileW = restTileWidth(screenW, columns)
     val tileH = tileW * 9f / 16f
@@ -261,7 +262,7 @@ private class GridMetrics(screenW: Dp, screenH: Dp, val columns: Int, oneRow: Bo
             row == 1 && onTop && shelfRows > 1 -> topRowY + shelfSecond
             else -> topRowY + pitchY * row + if (row > 0 && onTop) firstGap else 0.dp
         }
-        return Pair(margin + pitchX * (index % columns), y)
+        return Pair(startMargin + pitchX * (index % columns), y)
     }
 
     fun scrollFor(row: Int, rows: Int): Dp {
@@ -589,9 +590,10 @@ fun HomeScreen(
         val hasPlate = AerialSettings.homePlate
         val largeClock = AerialSettings.largeClock
         val clockRightNow = AerialSettings.clockRight
-        val contentWidth = (maxWidth - 104.dp).coerceAtLeast(600.dp)
-        val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow) {
-            GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow)
+        val navigationInset = if (AerialSettings.showNavigation) 92.dp else 0.dp
+        val contentWidth = (maxWidth - 104.dp - navigationInset).coerceAtLeast(600.dp)
+        val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, navigationInset) {
+            GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, navigationInset)
         }
         val collapsePx = with(density) { metrics.collapse.toPx() }
 
@@ -737,9 +739,9 @@ fun HomeScreen(
             val plate = if (apps.isEmpty() || !AerialSettings.homePlate) null else with(density) {
                 val second = if (metrics.shelfRows > 1) metrics.shelfSecond else 0.dp
                 Rect(
-                    (metrics.margin - PlatePadH).toPx(),
+                    (metrics.startMargin - PlatePadH).toPx(),
                     (metrics.topRowY - PlatePadV).toPx(),
-                    (metrics.margin + metrics.pitchX * (columns - 1) + metrics.tileW + PlatePadH).toPx(),
+                    (metrics.startMargin + metrics.pitchX * (columns - 1) + metrics.tileW + PlatePadH).toPx(),
                     (metrics.topRowY + metrics.tileH + PlatePadV + metrics.firstGap + second).toPx(),
                 )
             }
@@ -795,7 +797,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .diagLayer("clock")
                             .align(if (clockRight) Alignment.TopEnd else Alignment.TopStart)
-                            .padding(start = metrics.margin, end = metrics.margin + 104.dp)
+                            .padding(start = metrics.startMargin, end = metrics.margin + 104.dp)
                             .padding(top = metrics.clockY)
                             // No offscreen buffer while it fades: it would be the clock's capBox, and the
                             // Chinese, the icon and the shadows above and below it were cut off (#727).
@@ -835,7 +837,7 @@ fun HomeScreen(
                         val slotPx = with(density) { IntOffset(x.roundToPx(), y.roundToPx()) }
                         val slot = animateIntOffsetAsState(
                             slotPx,
-                            spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow),
+                            if (reduced || AerialSettings.lite) snap() else spring(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow),
                             label = "slot",
                         )
                         val col = index % columns
@@ -916,7 +918,7 @@ fun HomeScreen(
             exit = fadeOut(tween(110, easing = Motion.EaseOut)) +
                 slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 24 },
         ) {
-            YaerialStoreLanding(Modifier.fillMaxSize())
+            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 112.dp else 72.dp)
         }
         if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             YaerialNavigationRail(

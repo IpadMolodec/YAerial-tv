@@ -126,7 +126,7 @@ private fun YaerialNavigationItem(
 }
 
 @Composable
-internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
+internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInset: androidx.compose.ui.unit.Dp = 72.dp) {
     var selectedCategory by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val categories = listOf(
@@ -154,7 +154,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
     Box(modifier.background(Color(0xE90A101B))) {
         Column(
             modifier = Modifier.align(Alignment.CenterStart)
-                .padding(start = 72.dp, end = 150.dp)
+                .padding(start = contentStartInset, end = 150.dp)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
