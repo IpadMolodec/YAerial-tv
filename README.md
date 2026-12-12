@@ -4,9 +4,9 @@
 
 # Yaerial TV
 
-> **Yaerial TV** — экспериментальный форк [Aerial](https://github.com/pengchujin/aerial-tv). Мы сохраняем проверенную основу Android TV launcher, но развиваем другой интерфейс: лента контента, продолжение просмотра, правая навигация «Рабочий стол / Магазин приложений» и динамический фон из превью выбранного видео. Эти функции находятся в разработке и не входят в исходную сборку Aerial.
-
-> **Yaerial TV** is an experimental Aerial fork. The upstream project and its contributors remain credited; this fork will develop a Yandex-TV-inspired, ad-free home experience.
+> **Yaerial TV** — независимый проект на базе Aerial для Android TV. Наша цель — превратить телевизор в удобный центр приложений и просмотра: единая лента, быстрый возврат к фильмам и сериалам, динамические видеопревью и встроенный каталог приложений. Интерфейс будет развиваться отдельно от оригинального Aerial: без рекламных блоков, навязанных рекомендаций и обязательного аккаунта. Проект находится в активной разработке; часть функций пока запланирована.
+>
+> **Yaerial TV** is an independent Android TV launcher fork built on Aerial. It is evolving toward a content-first home screen with watch progress, cinematic video previews, and a curated app catalog — without ads, forced recommendations, or a required account. Some features are still planned.
 
 **给国产电视的一块干净桌面。**
 
