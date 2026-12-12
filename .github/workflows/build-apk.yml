@@ -1,4 +1,4 @@
-name: Build Yaerial TV APKs
+name: Build Yaerial TV Standard APK
 
 on:
   workflow_dispatch:
@@ -7,7 +7,6 @@ on:
       - yaerial-foundation
     paths:
       - 'app/**'
-      - 'lite/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -35,13 +34,12 @@ jobs:
       - name: Build APKs
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleStandardDebug :lite:assembleDebug
-      - name: Upload APKs
+          ./gradlew --no-daemon :app:assembleStandardDebug
+      - name: Upload Standard APK
         uses: actions/upload-artifact@v4
         with:
-          name: yaerial-tv-debug-apks
+          name: yaerial-tv-standard-debug
           path: |
             app/build/outputs/apk/standard/debug/*.apk
-            lite/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
