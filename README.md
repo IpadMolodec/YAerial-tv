@@ -8,10 +8,10 @@
 >
 > **Yaerial TV** is an independent Android TV launcher fork built on Aerial. It is evolving toward a content-first home screen with watch progress, cinematic video previews, and a curated app catalog — without ads, forced recommendations, or a required account. Some features are still planned.
 
-**给国产电视的一块干净桌面。**
+**为 Android TV 打造的无广告内容桌面。**
 
-参照 Apple TV 做的 Android TV 桌面：没有广告，没有推荐流，只有你的 App、壁纸和航拍屏保。<br>
-适合小米、TCL、创维、索尼等国产电视，也能装在盒子和投影仪上。开机自动进入，待机也不会被清理。
+Yaerial TV 基于 Aerial 开发，正在构建全新的电视主屏幕体验：应用与影视内容统一呈现，支持继续观看、视频动态预览，并提供精选应用商店。右侧导航将保留「桌面」和「应用商店」两个入口。无需强制登录，不展示广告。部分新功能仍在开发中。<br>
+适用于 Android TV 电视、电视盒子和投影仪。
 
 **中文** · [English](README.en.md)
 
