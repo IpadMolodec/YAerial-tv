@@ -130,7 +130,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
         listOf(
             StoreApp("SmartTube", "Видеоплеер для Android TV", "GitHub · разработчик", "https://github.com/yuliskov/SmartTube"),
             StoreApp("VLC", "Универсальный аудио- и видеоплеер", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Медиacenter и библиотека контента", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("Kodi", "Медиатека и центр мультимедиа", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
         ),
         listOf(
             StoreApp("VLC", "Музыка и локальная медиатека", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
