@@ -491,13 +491,19 @@ fun HomeScreen(
     }
 
     BackHandler(enabled = overlay == Overlay.None && moving == null) {
-        // tvOS: Back from inside the grid returns to the top row; Back on the top row starts the
-        // screensaver. A grid scrolled by touch counts as being inside it.
-        val scrolled = dragged && scroll.value > 1f
-        dragged = false
-        // Handled even when that is turned off: unhandled, Back would close Home itself.
-        if (focusedRow > 0 || scrolled) focusApp(focusedIndex.coerceAtLeast(0) % columns)
-        else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
+        // Back from any Yaerial section returns to the Home page before the original
+        // Aerial grid's Back behavior (top row / screensaver) can run.
+        if (yaerialPage != 0) {
+            yaerialPage = 0
+        } else {
+            // tvOS: Back from inside the grid returns to the top row; Back on the top row starts
+            // the screensaver. A grid scrolled by touch counts as being inside it.
+            val scrolled = dragged && scroll.value > 1f
+            dragged = false
+            // Handled even when that is turned off: unhandled, Back would close Home itself.
+            if (focusedRow > 0 || scrolled) focusApp(focusedIndex.coerceAtLeast(0) % columns)
+            else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
+        }
     }
 
     BoxWithConstraints(
