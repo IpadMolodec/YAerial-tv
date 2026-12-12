@@ -1,5 +1,13 @@
 package app.orchard.tv.ui.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +24,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -66,15 +75,29 @@ private fun YaerialNavigationItem(
         modifier = Modifier.fillMaxWidth().height(76.dp),
     ) { state ->
         val active = selected || state.focused
+        val backgroundColor by animateColorAsState(
+            targetValue = if (selected) Color.White.copy(alpha = 0.22f)
+                else if (state.focused) Color.White.copy(alpha = 0.14f)
+                else Color.Black.copy(alpha = 0.18f),
+            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+            label = "navigationBackground",
+        )
+        val iconScale by animateFloatAsState(
+            targetValue = if (selected) 1.10f else if (state.focused) 1.05f else 1f,
+            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            label = "navigationIconScale",
+        )
         Column(
             modifier = Modifier.fillMaxSize()
                 .clip(RoundedCornerShape(18.dp))
-                .background(if (active) Color.White.copy(alpha = if (selected) 0.18f else 0.12f) else Color.Black.copy(alpha = 0.18f))
+                .background(backgroundColor)
                 .padding(vertical = 9.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            GlyphIcon(glyph, Color.White.copy(alpha = if (active) 1f else 0.72f), 23.dp)
+            Box(Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }) {
+                GlyphIcon(glyph, Color.White.copy(alpha = if (active) 1f else 0.72f), 23.dp)
+            }
             BasicText(
                 label,
                 style = Type.Caption.copy(
@@ -105,9 +128,9 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                StoreCategoryCard("Видео", "Приложения для просмотра")
-                StoreCategoryCard("Музыка", "Аудиосервисы")
-                StoreCategoryCard("Инструменты", "Полезные утилиты")
+                StoreCategoryCard("Видео", "Приложения для просмотра", 0)
+                StoreCategoryCard("Музыка", "Аудиосервисы", 65)
+                StoreCategoryCard("Инструменты", "Полезные утилиты", 130)
             }
             BasicText(
                 "Каталог пока разрабатывается. Установка будет запускаться только через системное подтверждение Android.",
@@ -118,15 +141,21 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun StoreCategoryCard(title: String, subtitle: String) {
-    Column(
-        modifier = Modifier.width(176.dp).height(104.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color.White.copy(alpha = 0.09f))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+private fun StoreCategoryCard(title: String, subtitle: String, delayMillis: Int) {
+    AnimatedVisibility(
+        visible = true,
+        enter = fadeIn(tween(durationMillis = 220, delayMillis = delayMillis)) +
+            scaleIn(initialScale = 0.92f, animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)),
     ) {
-        BasicText(title, style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
-        BasicText(subtitle, style = Type.Caption.copy(color = Color.White.copy(alpha = 0.68f)))
+        Column(
+            modifier = Modifier.width(176.dp).height(104.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.White.copy(alpha = 0.09f))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BasicText(title, style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
+            BasicText(subtitle, style = Type.Caption.copy(color = Color.White.copy(alpha = 0.68f)))
+        }
     }
 }
