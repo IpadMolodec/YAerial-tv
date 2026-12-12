@@ -198,7 +198,7 @@
     <string name="device_set_top_box">机顶盒</string>
     <string name="device_speaker">回音壁</string>
     <string name="cc_update_available">有新版本 %s</string>
-    <string name="cc_update_title">Aerial %s</string>
+    <string name="cc_update_title">Yaerial TV %s</string>
     <string name="cc_update_notes">%s 更新内容</string>
     <string name="cc_update_current">这台电视上是 Aerial %s。</string>
     <string name="cc_update_keeps">App、排列顺序、壁纸和设置都会保留。</string>
@@ -328,7 +328,7 @@
     <string name="kids_warn">还能看 %d 分钟</string>
     <string name="kids_warn_break">%d 分钟后休息一下</string>
     <string name="a11y_delete">删除</string>
-    <string name="cc_about">关于 Aerial</string>
+    <string name="cc_about">关于 Yaerial TV</string>
     <string name="cc_about_update">软件更新</string>
     <string name="cc_about_latest">已是最新</string>
     <string name="cc_about_version">版本 %1$s</string>
