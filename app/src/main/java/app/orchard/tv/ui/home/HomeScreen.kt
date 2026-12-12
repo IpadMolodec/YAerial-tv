@@ -919,7 +919,14 @@ fun HomeScreen(
         if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             YaerialNavigationRail(
                 selected = yaerialPage,
-                onSelect = { page -> yaerialPage = page },
+                onSelect = { page ->
+                    if (page == 2) {
+                        yaerialPage = 0
+                        vm.overlay = Overlay.Wallpaper()
+                    } else {
+                        yaerialPage = page
+                    }
+                },
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
             )
         }
@@ -1173,7 +1180,6 @@ fun HomeScreen(
             },
             onKids = vm::setUpKidsMode,
             homeStatus = vm.homeStatus,
-            onUpdate = { vm.overlay = Overlay.ControlCenter(CcPage.Update) },
             onStartScreensaver = {
                 vm.overlay = Overlay.None
                 onStartScreensaver()

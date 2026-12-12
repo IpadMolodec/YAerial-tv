@@ -65,6 +65,12 @@ internal fun YaerialNavigationRail(
             selected = selected == 1,
             onClick = { onSelect(1) },
         )
+        YaerialNavigationItem(
+            label = "Настройки",
+            glyph = Glyph.Gear,
+            selected = selected == 2,
+            onClick = { onSelect(2) },
+        )
     }
 }
 
