@@ -119,7 +119,6 @@ import app.orchard.tv.ui.theme.Palette
 import app.orchard.tv.ui.theme.Type
 import app.orchard.tv.update.ReleaseNotes
 import app.orchard.tv.update.SelfCompile
-import app.orchard.tv.update.Updates
 import app.orchard.tv.wallpaper.PhoneServer
 import java.time.LocalDateTime
 
@@ -151,7 +150,6 @@ fun ControlCenter(
         }
     }
 
-    LaunchedEffect(visible) { if (visible) Updates.checkIfStale(maxAgeMs = Updates.CONTROL_CENTER_MAX_AGE_MS) }
     // Whether Aerial is the default home, read again each time the panel opens. Recreated after a
     // standby kill, Aerial kept the "not the default home screen" it read while the firmware was
     // still waking, and the activity's polling (MainActivity) never ran: Xiaomi MiTV-AZFP0,
@@ -415,17 +413,7 @@ private fun MainPage(
             MenuRow(Glyph.Shield, stringResource(R.string.cc_setup_title), onClick = { vm.overlay = Overlay.ControlCenter(CcPage.Setup) }, trailing = "›")
         }
 
-        // Only when there is a new version (issue #1606): the version, the home status and the
-        // update check live at the bottom of Personalize, so this page holds controls only.
-        Updates.available?.let { latest ->
-            MenuRow(
-                Glyph.Download,
-                stringResource(R.string.cc_update_to, latest),
-                onClick = { vm.overlay = Overlay.ControlCenter(CcPage.Update) },
-                dot = Palette.Blue,
-                trailing = "›",
-            )
-        }
+
     }
 }
 
