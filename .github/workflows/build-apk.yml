@@ -36,6 +36,7 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :app:assembleStandardDebug
       - name: Name APK with project version
+        id: project-version
         shell: bash
         run: |
           VERSION="$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
@@ -44,11 +45,12 @@ jobs:
           test -n "$APK"
           mkdir -p dist
           cp "$APK" "dist/Yaerial-TV-v${VERSION}.apk"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Built Yaerial TV v${VERSION}"
       - name: Upload Standard APK
         uses: actions/upload-artifact@v4
         with:
-          name: Yaerial-TV-v0.1.0
+          name: Yaerial-TV-v${{ steps.project-version.outputs.version }}
           path: dist/Yaerial-TV-v*.apk
           if-no-files-found: error
           retention-days: 14
