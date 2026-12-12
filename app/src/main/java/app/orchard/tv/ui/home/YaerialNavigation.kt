@@ -1,5 +1,7 @@
 package app.orchard.tv.ui.home
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
@@ -34,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
@@ -117,10 +120,28 @@ private fun YaerialNavigationItem(
 @Composable
 internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
     var selectedCategory by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
     val categories = listOf(
         Triple("Видео", "Приложения для просмотра", "Видеоприложения и онлайн-кинотеатры."),
         Triple("Музыка", "Аудиосервисы", "Музыкальные приложения и интернет-радио."),
         Triple("Инструменты", "Полезные утилиты", "Приложения для настройки и обслуживания телевизора."),
+    )
+    val catalog = listOf(
+        listOf(
+            StoreApp("SmartTube", "Видеоплеер для Android TV", "GitHub · разработчик", "https://github.com/yuliskov/SmartTube"),
+            StoreApp("VLC", "Универсальный аудио- и видеоплеер", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
+            StoreApp("Kodi", "Медиacenter и библиотека контента", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+        ),
+        listOf(
+            StoreApp("VLC", "Музыка и локальная медиатека", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
+            StoreApp("Kodi", "Музыкальная библиотека и плеер", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("Spotify", "Музыкальный сервис", "Google Play", "https://play.google.com/store/apps/details?id=com.spotify.music"),
+        ),
+        listOf(
+            StoreApp("TV Bro", "Браузер, созданный для телевизоров", "GitHub · разработчик", "https://github.com/truefedex/tv-bro"),
+            StoreApp("Send Files to TV", "Передача файлов между устройствами", "Google Play", "https://play.google.com/store/apps/details?id=com.yablio.sendfilestotv"),
+            StoreApp("F-Droid", "Каталог свободных Android-приложений", "F-Droid · официальный сайт", "https://f-droid.org/"),
+        ),
     )
     Box(modifier.background(Color(0xE90A101B))) {
         Column(
@@ -164,10 +185,65 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier) {
                     style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)),
                 )
                 BasicText(
-                    "Каталог приложений для этой категории ещё готовится.",
-                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.52f)),
+                    "Выберите приложение, чтобы открыть официальный источник загрузки.",
+                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.66f)),
                 )
             }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                catalog[selectedCategory].forEach { app ->
+                    StoreAppCard(app) {
+                        runCatching {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(app.url)))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class StoreApp(
+    val name: String,
+    val description: String,
+    val source: String,
+    val url: String,
+)
+
+@Composable
+private fun StoreAppCard(app: StoreApp, onOpen: () -> Unit) {
+    Pressable(
+        onClick = onOpen,
+        focusedScale = 1.035f,
+        label = "${app.name}. Открыть официальный источник",
+        modifier = Modifier.width(224.dp).height(126.dp),
+    ) { state ->
+        val surface by animateColorAsState(
+            targetValue = if (state.focused) Color(0xFF294B75) else Color.White.copy(alpha = 0.075f),
+            animationSpec = spring(stiffness = Spring.StiffnessMedium),
+            label = "storeAppSurface",
+        )
+        Column(
+            modifier = Modifier.fillMaxSize()
+                .clip(RoundedCornerShape(16.dp))
+                .background(surface)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BasicText(
+                app.name,
+                style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+            )
+            BasicText(
+                app.description,
+                style = Type.Caption.copy(color = Color.White.copy(alpha = 0.78f)),
+            )
+            BasicText(
+                app.source,
+                style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
+            )
         }
     }
 }
