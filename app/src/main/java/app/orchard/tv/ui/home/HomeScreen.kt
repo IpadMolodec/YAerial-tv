@@ -901,7 +901,13 @@ fun HomeScreen(
 
         homeShot?.let { shot -> Canvas(Modifier.fillMaxSize()) { drawImage(shot) } }
 
-        if (yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible) {
+        AnimatedVisibility(
+            visible = yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible,
+            enter = fadeIn(tween(150, easing = Motion.EaseOut)) +
+                slideInVertically(tween(210, easing = Motion.EaseOut)) { it / 18 },
+            exit = fadeOut(tween(110, easing = Motion.EaseOut)) +
+                slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 24 },
+        ) {
             YaerialStoreLanding(Modifier.fillMaxSize())
         }
         if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
