@@ -154,7 +154,7 @@ fun AppTile(
     app: AppEntry,
     width: Dp,
     height: Dp,
-    shape: AppTileShape = AerialSettings.appShape,
+    tileShape: AppTileShape = AerialSettings.appShape,
     focusRequester: FocusRequester,
     enabled: Boolean,
     moving: Boolean,
@@ -174,7 +174,7 @@ fun AppTile(
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
-    val tileCorner = if (shape == AppTileShape.Circle) width / 2 else Corner
+    val tileCorner = if (tileShape == AppTileShape.Circle) width / 2 else Corner
     val tileClipShape = if (shape == AppTileShape.Circle) CircleShape else RoundedCornerShape(Corner)
 
     var focused by remember { mutableStateOf(false) }
