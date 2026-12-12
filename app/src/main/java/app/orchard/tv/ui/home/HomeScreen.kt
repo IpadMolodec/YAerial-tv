@@ -871,7 +871,7 @@ fun HomeScreen(
                             app = app,
                             width = metrics.tileW,
                             height = metrics.tileH,
-                            shape = appShape,
+                            tileShape = appShape,
                             focusRequester = requester(app.key),
                             enabled = gridEnabled,
                             moving = moving == app.key,
