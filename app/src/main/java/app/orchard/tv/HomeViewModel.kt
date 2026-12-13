@@ -42,6 +42,7 @@ import app.orchard.tv.ui.home.TileFaces
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.canvasDensity
 import app.orchard.tv.wallpaper.Wallpapers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -293,10 +294,22 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             val started = SystemClock.uptimeMillis()
             // The inputs are probed while the apps load: one after the other, a cold start waited
             // for both in turn (0.1-0.8 s more on the TVs in issues #452, #454, #537).
-            val probing = async(Dispatchers.Default) { SystemProbe.sources(ctx) }
+            val probing = async(Dispatchers.Default) {
+                runCatching { SystemProbe.sources(ctx) }
+                    .onFailure { DiagLog.i("TV input probe failed (${it.javaClass.simpleName}): ${it.message.orEmpty()}") }
+                    .getOrDefault(emptyList())
+            }
             // A cold start reads only the first rows' tiles whole; the rest follow just after.
             val first: ((Set<String>) -> Set<String>)? = if (loaded) null else { installed -> store.leading(LEADING_TILES, installed) }
-            all = AppCatalog.load(ctx, first)
+            all = try {
+                AppCatalog.load(ctx, first)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                // A failed partial first pass must not leave Home empty: retry with the full catalogue.
+                DiagLog.i("partial app catalogue failed (${error.javaClass.simpleName}); retrying full load")
+                AppCatalog.load(ctx)
+            }
             // Where it went: waiting for a thread, the package queries, the tiles, then waiting for
             // the main thread (busy with Home's first frames on a cold start).
             val (from, queried, done) = AppCatalog.lastTiming
