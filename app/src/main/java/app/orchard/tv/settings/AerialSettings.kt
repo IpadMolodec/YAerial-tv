@@ -15,10 +15,7 @@ import app.orchard.tv.wallpaper.AerialQuality
 import java.security.MessageDigest
 
 enum class AppTileShape(val key: String) {
-    Rectangular("rectangular"), Square("square"), Circle("circle"),
-    RoundedSquare("rounded_square"), Triangle("triangle"), Diamond("diamond"),
-    Pentagon("pentagon"), Hexagon("hexagon"), Octagon("octagon"),
-    Capsule("capsule"), DoubleBubble("double_bubble");
+    Rectangular("rectangular"), Square("square"), Circle("circle");
 
     companion object {
         fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Rectangular
