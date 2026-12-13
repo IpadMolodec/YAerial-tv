@@ -533,7 +533,8 @@ fun HomeScreen(
         if (vm.folderApps[open].isNullOrEmpty()) vm.overlay = Overlay.None
     }
     // An app vanished from under the focus (uninstalled or hidden): take its neighbour.
-    LaunchedEffect(apps) {
+    LaunchedEffect(apps, infiniteHomeRow, ribbonSetup) {
+        if (ribbonSetup != (apps to infiniteHomeRow)) return@LaunchedEffect
         if (focusedKey != null && apps.none { it.key == focusedKey } && overlay == Overlay.None) {
             withFrameNanos { }
             focusApp(lastFocusedIndex)
