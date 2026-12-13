@@ -22,6 +22,14 @@ enum class AppTileShape(val key: String) {
     }
 }
 
+enum class AppNamesMode(val key: String) {
+    Focused("focused"), All("all"), None("none");
+
+    companion object {
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Focused
+    }
+}
+
 /**
  * How the focused app shows itself, named after tvOS's Accessibility > Increase Contrast > Focus Style.
  *
@@ -201,11 +209,11 @@ object AerialSettings {
     /** The place name (or the daily picture's title) bottom left over the aerial and photo screensavers. */
     var screensaverCaption by mutableStateOf(true); private set
 
-    /** Every app's name under its tile, not only the focused one's (issue #28), the top row's on the glass plate too. */
-    private var chosenAllNames by mutableStateOf(false)
-
-    /** As chosen; always every name in Elders mode (Restricted). */
-    val showAllNames: Boolean get() = chosenAllNames || (Restricted.active && Restricted.kind == RestrictedKind.Elders)
+    /** Whether app names are shown for the focused tile, every tile, or none. */
+    private var chosenAppNamesMode by mutableStateOf(AppNamesMode.Focused)
+    val appNamesMode: AppNamesMode get() = if (Restricted.active && Restricted.kind == RestrictedKind.Elders) AppNamesMode.All else chosenAppNamesMode
+    val showAppNames: Boolean get() = appNamesMode != AppNamesMode.None
+    val showAllNames: Boolean get() = appNamesMode == AppNamesMode.All
 
     /** Back on Home's top row starts the screensaver, as on tvOS; off for homes where it gets pressed by accident (issue #94). */
     var backStartsScreensaver by mutableStateOf(true); private set
@@ -278,7 +286,7 @@ object AerialSettings {
         homeLocked = prefs.getBoolean("home_locked", false)
         photoMinutes = prefs.getInt("photo_minutes", DAY_MINUTES).takeIf { it in PHOTO_MINUTES } ?: DAY_MINUTES
         homePlate = prefs.getBoolean("home_plate", true)
-        chosenAllNames = prefs.getBoolean("show_all_names", false)
+        chosenAppNamesMode = AppNamesMode.of(prefs.getString("app_names_mode", null) ?: if (prefs.getBoolean("show_all_names", false)) "all" else "focused")
         wallpaperAlwaysMoves = prefs.getBoolean("wallpaper_always_moves", false)
         showWeather = prefs.getBoolean("show_weather", true)
         screensaverClock = prefs.getBoolean("screensaver_clock", true)
@@ -405,10 +413,15 @@ object AerialSettings {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("clock_hours", hours.key) }
     }
 
-    fun chooseShowAllNames(on: Boolean) {
-        chosenAllNames = on
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_all_names", on) }
+    fun chooseAppNamesMode(mode: AppNamesMode) {
+        chosenAppNamesMode = mode
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit {
+            putString("app_names_mode", mode.key)
+            putBoolean("show_all_names", mode == AppNamesMode.All)
+        }
     }
+
+    fun chooseShowAllNames(on: Boolean) = chooseAppNamesMode(if (on) AppNamesMode.All else AppNamesMode.Focused)
 
     fun chooseWallpaperAlwaysMoves(on: Boolean) {
         wallpaperAlwaysMoves = on
