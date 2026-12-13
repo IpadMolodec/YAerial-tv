@@ -281,13 +281,15 @@ object AerialSettings {
         pinHash = prefs.getString("pin_hash", null)
         pinSet = pinHash != null
         pinArrows = prefs.getBoolean("pin_arrows", false)
-        if (!prefs.getBoolean("two_row_home_default_v1", false)) {
+        // v0.4.0: make the single app ribbon the default once, while preserving
+        // any later choice the owner makes in Personalization.
+        if (!prefs.getBoolean("one_row_home_default_v2", false)) {
             prefs.edit {
-                putBoolean("one_row_home", false)
-                putBoolean("two_row_home_default_v1", true)
+                putBoolean("one_row_home", true)
+                putBoolean("one_row_home_default_v2", true)
             }
         }
-        oneRowHome = prefs.getBoolean("one_row_home", false)
+        oneRowHome = prefs.getBoolean("one_row_home", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
