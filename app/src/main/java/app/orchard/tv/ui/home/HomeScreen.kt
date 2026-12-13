@@ -621,7 +621,8 @@ fun HomeScreen(
                     overlay == Overlay.None && moving == null && kidsLock == null &&
                     AerialSettings.showNavigation && !Restricted.active &&
                     (
-                        focusedIndex == 0
+                        focusedIndex == 0 ||
+                            (!oneRow && focusedRow == 1 && focusedIndex == splitAt)
                         )
                 ) {
                     focusedKey = null
