@@ -65,6 +65,16 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 { val shapes = AppTileShape.entries; AerialSettings.chooseAppShape(shapes[(shapes.indexOf(AerialSettings.appShape) + 1) % shapes.size]) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsAction("Стиль часов", when (AerialSettings.clockStyle) {
+                ClockStyle.Classic -> "Классические"
+                ClockStyle.Pixel -> "Pixel"
+                ClockStyle.Dial -> "Циферблат"
+            }, Glyph.Sun, {
+                val styles = ClockStyle.entries
+                AerialSettings.chooseClockStyle(styles[(styles.indexOf(AerialSettings.clockStyle) + 1) % styles.size])
+            })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAction("Стиль интерфейса", if (AerialSettings.liquidGlassEnabled) "Liquid Glass" else "Классический", Glyph.Photo,
                 { AerialSettings.chooseLiquidGlass(!AerialSettings.liquidGlassEnabled) })
             SettingsAction("Приложений в ряду", "${AerialSettings.homeColumns} · 2–14", Glyph.Bag,
