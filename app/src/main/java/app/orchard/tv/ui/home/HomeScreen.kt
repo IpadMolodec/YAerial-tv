@@ -618,7 +618,7 @@ fun HomeScreen(
         val largeClock = AerialSettings.largeClock
         val clockRightNow = AerialSettings.clockRight
         val navigationInset = 0.dp
-        val contentWidth = (maxWidth - 104.dp - navigationInset).coerceAtLeast(600.dp)
+        val contentWidth = maxWidth
         val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset) {
             GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset)
         }
@@ -989,23 +989,49 @@ fun HomeScreen(
             }
             AnimatedVisibility(
                 visible = navigationVisible,
-                enter = slideInHorizontally(tween(240, easing = Motion.EaseOut)) { -it } + fadeIn(tween(180)),
-                exit = slideOutHorizontally(tween(190, easing = Motion.EaseOut)) { -it } + fadeOut(tween(140)),
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
+                enter = fadeIn(tween(180)) + slideInHorizontally(tween(240, easing = Motion.EaseOut)) { -it },
+                exit = fadeOut(tween(140)) + slideOutHorizontally(tween(190, easing = Motion.EaseOut)) { -it },
+                modifier = Modifier.fillMaxSize(),
             ) {
-                YaerialNavigationRail(
-                    selected = yaerialPage,
-                    homeFocusRequester = navigationHomeRequester,
-                    onSelect = { page ->
-                        if (page == 3) {
-                            yaerialPage = 0
-                            vm.overlay = Overlay.Wallpaper()
-                        } else {
-                            yaerialPage = page
-                        }
-                        navigationVisible = false
-                    },
-                )
+                Box(
+                    Modifier.fillMaxSize()
+                        .pointerInput(navigationVisible) {
+                            var dragDistance = 0f
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { change, amount ->
+                                    dragDistance += amount
+                                    if (dragDistance < -42.dp.toPx()) {
+                                        navigationVisible = false
+                                        change.consume()
+                                    }
+                                },
+                                onDragEnd = { dragDistance = 0f },
+                                onDragCancel = { dragDistance = 0f },
+                            )
+                        },
+                ) {
+                    Box(
+                        Modifier.fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.46f))
+                    )
+                    Box(
+                        Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
+                    ) {
+                        YaerialNavigationRail(
+                            selected = yaerialPage,
+                            homeFocusRequester = navigationHomeRequester,
+                            onSelect = { page ->
+                                if (page == 3) {
+                                    yaerialPage = 0
+                                    vm.overlay = Overlay.Wallpaper()
+                                } else {
+                                    yaerialPage = page
+                                }
+                                navigationVisible = false
+                            },
+                        )
+                    }
+                }
             }
         }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
