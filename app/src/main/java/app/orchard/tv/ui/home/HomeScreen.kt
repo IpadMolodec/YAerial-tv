@@ -600,6 +600,22 @@ fun HomeScreen(
                     }
                     return@onPreviewKeyEvent true
                 }
+                // The destination row may be off-screen and therefore not composed yet.
+                // Scroll it into view before requesting focus instead of handing Compose an
+                // unattached FocusRequester from focusProperties.
+                if (e.type == KeyEventType.KeyDown && overlay == Overlay.None && moving == null &&
+                    kidsLock == null && yaerialPage == 0 && focusedIndex >= 0 && !oneRow) {
+                    when (e.nativeKeyEvent.keyCode) {
+                        NativeKeyEvent.KEYCODE_DPAD_DOWN -> if (focusedRow == 0 && homeRows[1].isNotEmpty()) {
+                            focusApp((focusedIndex + splitAt).coerceAtMost(apps.lastIndex))
+                            return@onPreviewKeyEvent true
+                        }
+                        NativeKeyEvent.KEYCODE_DPAD_UP -> if (focusedRow == 1) {
+                            focusApp((focusedIndex - splitAt).coerceAtLeast(0))
+                            return@onPreviewKeyEvent true
+                        }
+                    }
+                }
                 if (e.type == KeyEventType.KeyDown &&
                     e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
                     overlay == Overlay.None && moving == null && kidsLock == null &&
