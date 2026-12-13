@@ -143,10 +143,10 @@ private const val RIM_AT_REST = 0.07f
 private val RingGap = 5.dp
 // Extra drawing area around a tile: the white focus frame must not be clipped
 // by the tile-sized Canvas or the ribbon's viewport.
+private val RingWidth = 3.dp
 private val RingBleed = RingGap + RingWidth + 3.dp
 private val ShadowBlur = 14.dp
 private val ShadowDrop = 12.dp
-private val RingWidth = 3.dp
 
 /**
  * One app on the home screen, drawn the tvOS way: it lifts toward you when focused, a soft light
