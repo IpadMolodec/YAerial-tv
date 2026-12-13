@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -320,17 +321,14 @@ fun HomeScreen(
 
     val requesters = remember { HashMap<String, FocusRequester>() }
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
-    val infiniteHomeRow = AerialSettings.infiniteHomeRow && apps.isNotEmpty()
-    val ribbonCount = if (infiniteHomeRow) 1_000_000 else apps.size
-    val ribbonStart = if (infiniteHomeRow) 500_000 - (500_000 % apps.size) else 0
-    val ribbonState = rememberLazyListState()
-    // In finite mode the requester map is bounded by the installed app count. Only prune it
-    // while the optional virtual ribbon is enabled.
-    LaunchedEffect(ribbonState, infiniteHomeRow) {
-        if (!infiniteHomeRow) return@LaunchedEffect
+    val oneRow = AerialSettings.oneRowHome
+    val splitAt = if (oneRow) apps.size else (apps.size + 1) / 2
+    val homeRows = remember(apps, oneRow) { listOf(apps.take(splitAt), apps.drop(splitAt)) }
+    val ribbonStates = listOf(rememberLazyListState(), rememberLazyListState())
+    LaunchedEffect(ribbonStates, apps) {
         snapshotFlow {
-            ribbonState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
-                (info.key as? Int)?.let { "ribbon:$it" }
+            ribbonStates.flatMap { state ->
+                state.layoutInfo.visibleItemsInfo.mapNotNull { it.key as? String }
             }.toSet()
         }.collect { visibleKeys -> requesters.keys.retainAll(visibleKeys) }
     }
@@ -346,6 +344,7 @@ fun HomeScreen(
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var focusedRibbonIndex by remember { mutableIntStateOf(0) }
+    var focusedRow by remember { mutableIntStateOf(0) }
     var ribbonSetup by remember { mutableStateOf<Pair<List<AppEntry>, Boolean>?>(null) }
     var yaerialPage by remember { mutableStateOf(0) }
     var navigationVisible by remember { mutableStateOf(false) }
@@ -367,7 +366,6 @@ fun HomeScreen(
     val columns = AerialSettings.homeColumns
     val appShape = AerialSettings.appShape
     // Home is a single horizontal ribbon: app position never creates another vertical row.
-    val focusedRow = 0
     // Kids mode's lock covers Home: nothing under it takes focus.
     val kidsLock = if (Restricted.active) Restricted.lock else null
     val gridEnabled = overlay == Overlay.None && kidsLock == null && yaerialPage == 0
@@ -494,31 +492,26 @@ fun HomeScreen(
     fun focusApp(index: Int) {
         if (apps.isEmpty()) return
         val actual = index.coerceIn(0, apps.lastIndex)
-        val target = if (!infiniteHomeRow) actual else {
-            // Base the shortest-path choice on the focused tile, not the first partially
-            // visible item. Using firstVisibleItemIndex made one direction take a different
-            // virtual route and feel abruptly spring-loaded.
-            val current = focusedRibbonIndex.coerceIn(0, ribbonCount - 1)
-            val currentApp = current % apps.size
-            val forward = (actual - currentApp + apps.size) % apps.size
-            val backward = forward - apps.size
-            (current + if (kotlin.math.abs(backward) < forward) backward else forward)
-                .coerceIn(0, ribbonCount - 1)
-        }
+        val row = if (!oneRow && actual >= splitAt) 1 else 0
+        val rowIndex = if (row == 1) actual - splitAt else actual
         scope.launch {
-            ribbonState.animateScrollToItem(target)
+            ribbonStates[row].animateScrollToItem(rowIndex)
             withFrameNanos { }
-            runCatching { requester("ribbon:$target").requestFocus() }
+            runCatching { requester("ribbon:$actual").requestFocus() }
         }
     }
 
     // First focus once the apps are in; afterwards, put focus back wherever it was when an overlay closes.
-    LaunchedEffect(vm.loaded, overlay, apps, infiniteHomeRow) {
+    LaunchedEffect(vm.loaded, overlay, apps, oneRow) {
         if (!vm.loaded || overlay != Overlay.None) return@LaunchedEffect
-        val setup = apps to infiniteHomeRow
+        val setup = apps to oneRow
         if (ribbonSetup != setup) {
-            if (apps.isNotEmpty()) ribbonState.scrollToItem(ribbonStart)
-            focusedRibbonIndex = ribbonStart
+            if (apps.isNotEmpty()) {
+                ribbonStates[0].scrollToItem(0)
+                if (!oneRow && homeRows[1].isNotEmpty()) ribbonStates[1].scrollToItem(0)
+            }
+            focusedRibbonIndex = 0
+            focusedRow = 0
             ribbonSetup = setup
         }
         withFrameNanos { }
@@ -537,8 +530,8 @@ fun HomeScreen(
         if (vm.folderApps[open].isNullOrEmpty()) vm.overlay = Overlay.None
     }
     // An app vanished from under the focus (uninstalled or hidden): take its neighbour.
-    LaunchedEffect(apps, infiniteHomeRow, ribbonSetup) {
-        if (ribbonSetup != (apps to infiniteHomeRow)) return@LaunchedEffect
+    LaunchedEffect(apps, oneRow, ribbonSetup) {
+        if (ribbonSetup != (apps to oneRow)) return@LaunchedEffect
         if (focusedKey != null && apps.none { it.key == focusedKey } && overlay == Overlay.None) {
             withFrameNanos { }
             focusApp(lastFocusedIndex)
@@ -618,8 +611,7 @@ fun HomeScreen(
                     overlay == Overlay.None && moving == null && kidsLock == null &&
                     AerialSettings.showNavigation && !Restricted.active &&
                     (
-                        (!infiniteHomeRow && focusedIndex == 0) ||
-                            (infiniteHomeRow && focusedRibbonIndex == ribbonState.firstVisibleItemIndex)
+                        focusedIndex == 0
                         )
                 ) {
                     focusedKey = null
@@ -848,7 +840,7 @@ fun HomeScreen(
                     (metrics.margin - PlatePadH).toPx(),
                     (metrics.topRowY - PlatePadV).toPx(),
                     (homeWidth - metrics.margin + PlatePadH).toPx(),
-                    (metrics.topRowY + metrics.tileH + PlatePadV).toPx(),
+                    (metrics.topRowY + (if (oneRow) metrics.tileH else metrics.shelfSecond + metrics.tileH) + PlatePadV).toPx(),
                 )
             }
             // Another wallpaper chosen: nothing shows through until the new one has a frame.
@@ -930,74 +922,78 @@ fun HomeScreen(
                     )
                 }
 
-                // A large virtual range feels endless; LazyRow composes only the visible cards.
-                // Requesters are pruned above, so memory use stays tied to the viewport.
-                LazyRow(
-                    state = ribbonState,
-                    modifier = Modifier
+                Column(
+                    Modifier
                         .fillMaxWidth()
-                        .drawWithContent {
-                            if (hasPlate) {
-                                val inset = with(density) { (metrics.margin - PlatePadH).toPx() }
-                                clipRect(left = inset, right = size.width - inset) { this@drawWithContent.drawContent() }
-                            } else drawContent()
-                        }
                         .offset { IntOffset(0, with(density) { metrics.topRowY.roundToPx() } - lift.roundToInt()) },
-                    contentPadding = PaddingValues(start = metrics.startMargin, end = metrics.margin),
-                    horizontalArrangement = Arrangement.spacedBy(metrics.gap),
-                    userScrollEnabled = gridEnabled,
+                    verticalArrangement = Arrangement.spacedBy((metrics.shelfSecond - metrics.tileH - 50.dp).coerceAtLeast(0.dp)),
                 ) {
-                    items(count = ribbonCount, key = { it }) { virtualIndex ->
-                            val index = virtualIndex % apps.size
-                            val app = apps[index]
-                            val virtualKey = "ribbon:$virtualIndex"
-                            val col = index % columns
-                            val saverFade = remember(col) { { ((toSaver.value - 0.05f * col) / 0.6f).coerceIn(0f, 1f) } }
-                            AppTile(
-                                app = app,
-                                width = metrics.tileW,
-                                height = metrics.tileH,
-                                tileShape = appShape,
-                                focusRequester = requester(virtualKey),
-                                enabled = gridEnabled,
-                                moving = moving == app.key,
-                                opacity = { 1f - saverFade() },
-                                onFocused = {
-                                    focusedKey = app.key
-                                    focusedRibbonIndex = virtualIndex
-                                    lastFocusedIndex = index
-                                    pillFocused = false
+                    val visibleRows = if (oneRow) 1 else 2
+                    for (row in 0 until visibleRows) {
+                        val rowApps = homeRows[row]
+                        if (rowApps.isNotEmpty()) {
+                            LazyRow(
+                                state = ribbonStates[row],
+                                modifier = Modifier.fillMaxWidth().drawWithContent {
+                                    if (hasPlate && row == 0) {
+                                        val inset = with(density) { (metrics.margin - PlatePadH).toPx() }
+                                        clipRect(left = inset, right = size.width - inset) { this@drawWithContent.drawContent() }
+                                    } else drawContent()
                                 },
-                                onClick = { bounds ->
-                                    val mover = moving
-                                    if (mover == null) {
-                                        val folder = app.folder
-                                        if (folder == null) onLaunch(app, bounds)
-                                        else {
-                                            focusAfterOverlay = app.key
-                                            indexAfterOverlay = index
-                                            vm.overlay = Overlay.Folder(folder.id)
-                                        }
-                                    } else if (mover == app.key) vm.endMove()
-                                    else {
-                                        vm.moveBy(index - apps.indexOfFirst { it.key == mover })
-                                        focusApp(apps.indexOfFirst { it.key == mover })
-                                    }
-                                },
-                                onLongPress = { bounds ->
-                                    if (moving == null && !Restricted.active && !vm.noteHomeLocked()) {
-                                        focusAfterOverlay = app.key
-                                        indexAfterOverlay = index
-                                        vm.overlay = Overlay.AppMenu(app.key, bounds ?: Rect.Zero)
-                                    }
-                                },
-                                modifier = Modifier
-                                    .diagLayer("tiles")
-                                    .offset { IntOffset(0, (saverFade() * 18.dp.toPx()).roundToInt()) },
-                                rowEnd = false,
-                                showName = AerialSettings.showAppNames,
-                                nameOnPlate = plate != null,
-                            )
+                                contentPadding = PaddingValues(start = metrics.startMargin, end = metrics.margin),
+                                horizontalArrangement = Arrangement.spacedBy(metrics.gap),
+                                userScrollEnabled = gridEnabled,
+                            ) {
+                                items(rowApps, key = { app -> "ribbon:${apps.indexOf(app)}" }) { app ->
+                                    val index = apps.indexOf(app)
+                                    val virtualKey = "ribbon:$index"
+                                    val col = index % columns
+                                    val saverFade = remember(col) { { ((toSaver.value - 0.05f * col) / 0.6f).coerceIn(0f, 1f) } }
+                                    AppTile(
+                                        app = app, width = metrics.tileW, height = metrics.tileH,
+                                        tileShape = appShape, focusRequester = requester(virtualKey),
+                                        enabled = gridEnabled, moving = moving == app.key,
+                                        opacity = { 1f - saverFade() },
+                                        onFocused = {
+                                            focusedKey = app.key; focusedRibbonIndex = index; focusedRow = row
+                                            lastFocusedIndex = index; pillFocused = false
+                                        },
+                                        onClick = { bounds ->
+                                            val mover = moving
+                                            if (mover == null) {
+                                                val folder = app.folder
+                                                if (folder == null) onLaunch(app, bounds)
+                                                else {
+                                                    focusAfterOverlay = app.key; indexAfterOverlay = index
+                                                    vm.overlay = Overlay.Folder(folder.id)
+                                                }
+                                            } else if (mover == app.key) vm.endMove()
+                                            else {
+                                                vm.moveBy(index - apps.indexOfFirst { it.key == mover })
+                                                focusApp(apps.indexOfFirst { it.key == mover })
+                                            }
+                                        },
+                                        onLongPress = { bounds ->
+                                            if (moving == null && !Restricted.active && !vm.noteHomeLocked()) {
+                                                focusAfterOverlay = app.key; indexAfterOverlay = index
+                                                vm.overlay = Overlay.AppMenu(app.key, bounds ?: Rect.Zero)
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .focusProperties {
+                                                if (row == 0 && !oneRow && homeRows[1].isNotEmpty()) {
+                                                    down = requester("ribbon:${(index + splitAt).coerceAtMost(apps.lastIndex)}")
+                                                }
+                                                if (row == 1) up = requester("ribbon:${(index - splitAt).coerceAtLeast(0)}")
+                                            }
+                                            .diagLayer("tiles")
+                                            .offset { IntOffset(0, (saverFade() * 18.dp.toPx()).roundToInt()) },
+                                        rowEnd = index == apps.lastIndex || index == splitAt - 1,
+                                        showName = AerialSettings.showAppNames, nameOnPlate = plate != null,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1142,7 +1138,7 @@ fun HomeScreen(
                     // too: an elder who strayed up here pressed them and nothing moved (#1215).
                     // Without that tile, left is the row's last and right its first.
                     .focusProperties {
-                        val targetIndex = if (focusedKey != null) focusedRibbonIndex else ribbonStart
+                        val targetIndex = if (focusedKey != null) focusedRibbonIndex else 0
                         if (apps.isNotEmpty()) {
                             val target = requester("ribbon:$targetIndex")
                             down = target; left = target; right = target

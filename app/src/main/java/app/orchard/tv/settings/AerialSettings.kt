@@ -139,7 +139,7 @@ object AerialSettings {
      * Only the top row on Home, low on the screen, so the wallpaper (a family photo) shows above it,
      * as tvOS does under a full-screen top shelf. The rest of the grid is one press down.
      */
-    var oneRowHome by mutableStateOf(true); private set
+    var oneRowHome by mutableStateOf(false); private set
 
     /** Show the quick navigation rail on Home. */
     var showNavigation by mutableStateOf(true); private set
