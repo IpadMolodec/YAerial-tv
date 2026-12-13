@@ -122,6 +122,7 @@ import kotlin.math.roundToInt
 // D-pad remotes give no tilt to follow, so the lift itself has to read from across the room.
 private const val FOCUSED_SCALE = 1.15f
 private const val PRESSED_SCALE = 1.05f
+private const val TILE_CORNER_FRACTION = 0.14f
 
 /**
  * A tile's rest bounds grown about their middle to its size when focused: where the launch
