@@ -1,6 +1,16 @@
 package app.orchard.tv.ui.home
 
 import android.content.Intent
+import android.app.DownloadManager
+import android.content.Context
+import android.os.Environment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -25,9 +35,12 @@ import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -141,31 +154,82 @@ private fun YaerialNavigationItem(
 internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInset: androidx.compose.ui.unit.Dp = 72.dp) {
     var selectedCategory by remember { mutableIntStateOf(0) }
     var selectedAppIndex by remember { mutableIntStateOf(0) }
+    var downloadId by remember { mutableStateOf<Long?>(null) }
+    var downloadStatus by remember { mutableStateOf("") }
+    var downloadProgress by remember { mutableIntStateOf(0) }
+    var downloadAppName by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val downloadManager = remember { context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager }
     val categories = listOf(
         Triple("Видео", "Кинотеатры и видеоплееры", "Приложения для фильмов, сериалов и локального видео."),
-        Triple("Музыка", "Плееры и музыкальные сервисы", "Музыка, интернет-радио и локальная медиатека."),
-        Triple("Инструменты", "Полезные приложения для ТВ", "Браузеры, передача файлов и свободные каталоги."),
+        Triple("Музыка", "Плееры и музыкальные сервисы", "Музыка и локальная медиатека."),
+        Triple("Инструменты", "Полезные приложения для ТВ", "Браузеры и свободные каталоги приложений."),
     )
     val catalog = listOf(
         listOf(
-            StoreApp("SmartTube", "YouTube-клиент для Android TV с управлением пультом.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube"),
-            StoreApp("VLC", "Универсальный плеер для видео и аудио из локальных файлов и сети.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Медиацентр с библиотекой фильмов, сериалов и дополнениями.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("SmartTube", "YouTube-клиент для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk"),
+            StoreApp("VLC", "Универсальный аудио- и видеоплеер. Поддерживает Android TV.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk"),
         ),
         listOf(
-            StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Музыкальная библиотека, плейлисты и воспроизведение из сети.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
-            StoreApp("Spotify", "Музыкальный стриминг. Совместимость с конкретной ТВ-приставкой зависит от версии приложения.", "Google Play", "https://play.google.com/store/apps/details?id=com.spotify.music"),
+            StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk"),
+            StoreApp("F-Droid", "Каталог свободных Android-приложений. После установки обновляет каталог самостоятельно.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk"),
         ),
         listOf(
-            StoreApp("TV Bro", "Браузер, интерфейс которого рассчитан на управление пультом.", "GitHub · официальный проект", "https://github.com/truefedex/tv-bro"),
-            StoreApp("Send Files to TV", "Передача файлов между телевизором, телефоном и другими устройствами.", "Google Play", "https://play.google.com/store/apps/details?id=com.yablio.sendfilestotv"),
-            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/"),
+            StoreApp("TV Bro", "Браузер с интерфейсом для телевизора и управления пультом.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk"),
+            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk"),
         ),
     )
     val apps = catalog[selectedCategory]
     val selectedApp = apps[selectedAppIndex.coerceIn(apps.indices)]
+
+    LaunchedEffect(downloadId) {
+        val id = downloadId ?: return@LaunchedEffect
+        while (true) {
+            val cursor = downloadManager.query(DownloadManager.Query().setFilterById(id))
+            var finished = false
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    val status = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+                    val downloaded = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
+                    val total = it.getLong(it.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
+                    if (total > 0L) downloadProgress = ((downloaded * 100L) / total).toInt().coerceIn(0, 100)
+                    when (status) {
+                        DownloadManager.STATUS_PENDING -> downloadStatus = "Ожидание загрузки"
+                        DownloadManager.STATUS_RUNNING -> downloadStatus = "Загрузка: $downloadProgress%"
+                        DownloadManager.STATUS_PAUSED -> downloadStatus = "Загрузка приостановлена"
+                        DownloadManager.STATUS_SUCCESSFUL -> {
+                            val apkUri = downloadManager.getUriForDownloadedFile(id)
+                            downloadId = null
+                            finished = true
+                            if (apkUri != null) {
+                                downloadStatus = "Загрузка завершена. Открываем установщик…"
+                                runCatching {
+                                    val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                                        setDataAndType(apkUri, "application/vnd.android.package-archive")
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    }
+                                    context.startActivity(installIntent)
+                                }.onFailure {
+                                    downloadStatus = "APK скачан, откройте его через файловый менеджер"
+                                }
+                            } else {
+                                downloadStatus = "Файл скачан, но Android не вернул путь к APK"
+                            }
+                        }
+                        DownloadManager.STATUS_FAILED -> {
+                            val reason = it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
+                            downloadStatus = "Ошибка загрузки: $reason"
+                            downloadId = null
+                            finished = true
+                        }
+                    }
+                }
+            }
+            if (finished) return@LaunchedEffect
+            delay(450)
+        }
+    }
 
     Box(modifier.background(Color(0xE90A101B))) {
         Column(
@@ -228,15 +292,48 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         "Источник: ${selectedApp.source}",
                         style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
                     )
+                    if (downloadStatus.isNotBlank()) {
+                        BasicText(
+                            if (downloadAppName == selectedApp.name) downloadStatus else "Загружается: $downloadAppName",
+                            style = Type.Caption.copy(color = Color(0xFFB7D6FF), fontSize = 10.sp),
+                        )
+                    }
                 }
                 Pressable(
                     onClick = {
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selectedApp.url)))
+                        if (downloadId == null) {
+                            val appToDownload = selectedApp
+                            downloadAppName = appToDownload.name
+                            downloadProgress = 0
+                            downloadStatus = "Подготовка загрузки…"
+                            scope.launch {
+                                runCatching {
+                                    val resolvedUrl = withContext(Dispatchers.IO) {
+                                        resolveStoreDownloadUrl(appToDownload.url)
+                                    }
+                                    val request = DownloadManager.Request(Uri.parse(resolvedUrl))
+                                        .setTitle("${appToDownload.name}.apk")
+                                        .setDescription("Загрузка из магазина Yaerial TV")
+                                        .setMimeType("application/vnd.android.package-archive")
+                                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                        .setAllowedOverMetered(true)
+                                        .setAllowedOverRoaming(false)
+                                        .setDestinationInExternalFilesDir(
+                                            context,
+                                            Environment.DIRECTORY_DOWNLOADS,
+                                            appToDownload.fileName,
+                                        )
+                                    downloadId = downloadManager.enqueue(request)
+                                    downloadStatus = "Загрузка началась"
+                                }.onFailure {
+                                    downloadStatus = "Не удалось начать загрузку: ${it.message ?: "ошибка сети"}"
+                                }
+                            }
                         }
                     },
+                    enabled = downloadId == null,
                     focusedScale = 1.04f,
-                    label = "Открыть официальный источник приложения ${selectedApp.name}",
+                    label = if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
                     modifier = Modifier.width(190.dp).height(58.dp),
                 ) { state ->
                     Box(
@@ -246,18 +343,48 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            "Открыть источник",
+                            if (downloadId == null) "Скачать APK" else "Загрузка…",
                             style = Type.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
                         )
                     }
                 }
             }
             BasicText(
-                "Выберите карточку кнопкой OK, затем откройте официальный источник загрузки.",
+                "После скачивания откроется системный установщик Android. Установку нужно подтвердить на телевизоре.",
                 style = Type.Caption.copy(color = Color.White.copy(alpha = 0.52f), fontSize = 10.sp),
             )
         }
     }
+}
+
+private fun resolveStoreDownloadUrl(url: String): String {
+    if (url == "tvbro-latest") {
+        val connection = URL("https://api.github.com/repos/truefedex/tv-bro/releases/latest")
+            .openConnection() as HttpURLConnection
+        connection.connectTimeout = 12000
+        connection.readTimeout = 15000
+        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        try {
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val assets = json.getJSONArray("assets")
+            for (index in 0 until assets.length()) {
+                val asset = assets.getJSONObject(index)
+                val name = asset.getString("name")
+                if (name.endsWith("generic-geckoExcluded.apk")) {
+                    return asset.getString("browser_download_url")
+                }
+            }
+            error("В последнем релизе TV Bro не найден APK")
+        } finally {
+            connection.disconnect()
+        }
+    }
+    if (url == "vlc-latest") {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
+            ?: error("Архитектура телевизора не поддерживается")
+        return "https://download.videolan.org/pub/videolan/vlc-android/last/VLC-Android-3.7.1-$abi.apk"
+    }
+    return url
 }
 
 private data class StoreApp(
@@ -265,6 +392,7 @@ private data class StoreApp(
     val description: String,
     val source: String,
     val url: String,
+    val fileName: String,
 )
 
 @Composable
