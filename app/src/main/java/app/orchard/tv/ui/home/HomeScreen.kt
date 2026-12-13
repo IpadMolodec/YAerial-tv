@@ -947,12 +947,9 @@ fun HomeScreen(
                         if (rowApps.isNotEmpty()) {
                             LazyRow(
                                 state = ribbonStates[row],
-                                modifier = Modifier.fillMaxWidth().drawWithContent {
-                                    if (hasPlate && row == 0) {
-                                        val inset = with(density) { (metrics.margin - PlatePadH).toPx() }
-                                        clipRect(left = inset, right = size.width - inset) { this@drawWithContent.drawContent() }
-                                    } else drawContent()
-                                },
+                                // Do not clip the focused tile's outer frame at the glass plate edges.
+                                // LazyRow still owns scrolling; this removes only the extra plate mask.
+                                modifier = Modifier.fillMaxWidth(),
                                 contentPadding = PaddingValues(start = metrics.startMargin, end = metrics.margin),
                                 horizontalArrangement = Arrangement.spacedBy(metrics.gap),
                                 userScrollEnabled = gridEnabled,
@@ -1124,7 +1121,7 @@ fun HomeScreen(
         Row(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 28.dp, end = 0.dp)
+                .padding(top = 28.dp, end = 16.dp)
                 .graphicsLayer { alpha = if (overlay is Overlay.ControlCenter) 0f else 1f },
             verticalAlignment = Alignment.CenterVertically,
         ) {
