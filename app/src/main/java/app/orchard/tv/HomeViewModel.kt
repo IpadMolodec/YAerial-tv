@@ -467,10 +467,9 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             val byPackage = mediaTiles.groupBy { it.packageName }.toMutableMap()
-            val interleaved = homeApps.flatMap { app ->
+            homeApps.flatMap { app ->
                 listOf(app) + byPackage.remove(app.packageName).orEmpty()
             }
-            interleaved + byPackage.values.flatten()
         }
         AppCatalog.home = arrangement.home
         AppCatalog.folderApps = arrangement.folders
