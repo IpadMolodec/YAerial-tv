@@ -139,87 +139,122 @@ private fun YaerialNavigationItem(
 @Composable
 internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInset: androidx.compose.ui.unit.Dp = 72.dp) {
     var selectedCategory by remember { mutableIntStateOf(0) }
+    var selectedAppIndex by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val categories = listOf(
-        Triple("Видео", "Приложения для просмотра", "Видеоприложения и онлайн-кинотеатры."),
-        Triple("Музыка", "Аудиосервисы", "Музыкальные приложения и интернет-радио."),
-        Triple("Инструменты", "Полезные утилиты", "Приложения для настройки и обслуживания телевизора."),
+        Triple("Видео", "Кинотеатры и видеоплееры", "Приложения для фильмов, сериалов и локального видео."),
+        Triple("Музыка", "Плееры и музыкальные сервисы", "Музыка, интернет-радио и локальная медиатека."),
+        Triple("Инструменты", "Полезные приложения для ТВ", "Браузеры, передача файлов и свободные каталоги."),
     )
     val catalog = listOf(
         listOf(
-            StoreApp("SmartTube", "Видеоплеер для Android TV", "GitHub · разработчик", "https://github.com/yuliskov/SmartTube"),
-            StoreApp("VLC", "Универсальный аудио- и видеоплеер", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Медиатека и центр мультимедиа", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("SmartTube", "YouTube-клиент для Android TV с управлением пультом.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube"),
+            StoreApp("VLC", "Универсальный плеер для видео и аудио из локальных файлов и сети.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
+            StoreApp("Kodi", "Медиacenter с библиотекой фильмов, сериалов и дополнениями.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
         ),
         listOf(
-            StoreApp("VLC", "Музыка и локальная медиатека", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Музыкальная библиотека и плеер", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
-            StoreApp("Spotify", "Музыкальный сервис", "Google Play", "https://play.google.com/store/apps/details?id=com.spotify.music"),
+            StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
+            StoreApp("Kodi", "Музыкальная библиотека, плейлисты и воспроизведение из сети.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("Spotify", "Музыкальный стриминг. Совместимость с конкретной ТВ-приставкой зависит от версии приложения.", "Google Play", "https://play.google.com/store/apps/details?id=com.spotify.music"),
         ),
         listOf(
-            StoreApp("TV Bro", "Браузер, созданный для телевизоров", "GitHub · разработчик", "https://github.com/truefedex/tv-bro"),
-            StoreApp("Send Files to TV", "Передача файлов между устройствами", "Google Play", "https://play.google.com/store/apps/details?id=com.yablio.sendfilestotv"),
-            StoreApp("F-Droid", "Каталог свободных Android-приложений", "F-Droid · официальный сайт", "https://f-droid.org/"),
+            StoreApp("TV Bro", "Браузер, интерфейс которого рассчитан на управление пультом.", "GitHub · официальный проект", "https://github.com/truefedex/tv-bro"),
+            StoreApp("Send Files to TV", "Передача файлов между телевизором, телефоном и другими устройствами.", "Google Play", "https://play.google.com/store/apps/details?id=com.yablio.sendfilestotv"),
+            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/"),
         ),
     )
+    val apps = catalog[selectedCategory]
+    val selectedApp = apps[selectedAppIndex.coerceIn(apps.indices)]
+
     Box(modifier.background(Color(0xE90A101B))) {
         Column(
             modifier = Modifier.align(Alignment.CenterStart)
                 .padding(start = contentStartInset, end = 150.dp)
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            BasicText("Магазин приложений", style = Type.Title.copy(color = Color.White))
-            BasicText(
-                "Выберите категорию",
-                style = Type.Headline.copy(color = Color.White.copy(alpha = 0.78f)),
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                BasicText("Магазин приложений", style = Type.Title.copy(color = Color.White))
+                BasicText(
+                    categories[selectedCategory].second,
+                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)),
+                )
+            }
             Row(
-                modifier = Modifier.padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(top = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 categories.forEachIndexed { index, category ->
                     StoreCategoryCard(
                         title = category.first,
                         subtitle = category.second,
                         selected = selectedCategory == index,
-                        delayMillis = index * 65,
-                        onClick = { selectedCategory = index },
+                        delayMillis = index * 55,
+                        onClick = {
+                            selectedCategory = index
+                            selectedAppIndex = 0
+                        },
                     )
                 }
             }
-            Column(
-                modifier = Modifier.padding(top = 8.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.07f))
-                    .padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                BasicText(
-                    categories[selectedCategory].first,
-                    style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
-                )
-                BasicText(
-                    categories[selectedCategory].third,
-                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)),
-                )
-                BasicText(
-                    "Выберите приложение, чтобы открыть официальный источник загрузки.",
-                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.66f)),
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                apps.forEachIndexed { index, app ->
+                    StoreAppCard(
+                        app = app,
+                        selected = selectedAppIndex == index,
+                        onClick = { selectedAppIndex = index },
+                    )
+                }
             }
             Row(
-                modifier = Modifier.padding(top = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.075f))
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                catalog[selectedCategory].forEach { app ->
-                    StoreAppCard(app) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BasicText(
+                        selectedApp.name,
+                        style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                    )
+                    BasicText(
+                        selectedApp.description,
+                        style = Type.Caption.copy(color = Color.White.copy(alpha = 0.78f)),
+                    )
+                    BasicText(
+                        "Источник: ${selectedApp.source}",
+                        style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
+                    )
+                }
+                Pressable(
+                    onClick = {
                         runCatching {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(app.url)))
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selectedApp.url)))
                         }
+                    },
+                    focusedScale = 1.04f,
+                    label = "Открыть официальный источник приложения ${selectedApp.name}",
+                    modifier = Modifier.width(190.dp).height(58.dp),
+                ) { state ->
+                    Box(
+                        Modifier.fillMaxSize()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(if (state.focused) Color(0xFF477FC0) else Color(0xFF315D91)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText(
+                            "Открыть источник",
+                            style = Type.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                        )
                     }
                 }
             }
+            BasicText(
+                "Выберите карточку кнопкой OK, затем откройте официальный источник загрузки.",
+                style = Type.Caption.copy(color = Color.White.copy(alpha = 0.52f), fontSize = 10.sp),
+            )
         }
     }
 }
@@ -232,21 +267,26 @@ private data class StoreApp(
 )
 
 @Composable
-private fun StoreAppCard(app: StoreApp, onOpen: () -> Unit) {
+private fun StoreAppCard(app: StoreApp, selected: Boolean, onClick: () -> Unit) {
     Pressable(
-        onClick = onOpen,
+        onClick = onClick,
         focusedScale = 1.035f,
-        label = "${app.name}. Открыть официальный источник",
+        label = "${app.name}. Выбрать приложение",
         modifier = Modifier.width(224.dp).height(126.dp),
     ) { state ->
         val surface by animateColorAsState(
-            targetValue = if (state.focused) Color(0xFF294B75) else Color.White.copy(alpha = 0.075f),
+            targetValue = when {
+                state.focused -> Color(0xFF315D91)
+                selected -> Color(0xFF24466D)
+                else -> Color.White.copy(alpha = 0.075f)
+            },
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
             label = "storeAppSurface",
         )
         Column(
             modifier = Modifier.fillMaxSize()
                 .clip(RoundedCornerShape(16.dp))
+                .then(if (selected) Modifier.border(2.dp, Color(0xFF9FC7FF), RoundedCornerShape(16.dp)) else Modifier)
                 .background(surface)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -260,13 +300,12 @@ private fun StoreAppCard(app: StoreApp, onOpen: () -> Unit) {
                 style = Type.Caption.copy(color = Color.White.copy(alpha = 0.78f)),
             )
             BasicText(
-                app.source,
+                if (selected) "Выбрано" else "Нажмите OK для выбора",
                 style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
             )
         }
     }
 }
-
 @Composable
 private fun StoreCategoryCard(
     title: String,
