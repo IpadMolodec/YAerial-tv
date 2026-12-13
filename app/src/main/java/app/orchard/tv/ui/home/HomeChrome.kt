@@ -848,6 +848,7 @@ private fun Modifier.capBox(fontSize: TextUnit) = layout { measurable, constrain
     layout(p.width, baseline - top) { p.place(0, -top) }
 }
 
+@Composable
 private fun pixelTime(now: LocalDateTime) = buildAnnotatedString {
     val value = timeText(now)
     val split = value.indexOf(':').takeIf { it > 0 } ?: (value.length / 2)
