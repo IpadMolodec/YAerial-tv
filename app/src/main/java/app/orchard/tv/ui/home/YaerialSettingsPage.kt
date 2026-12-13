@@ -42,6 +42,7 @@ private val Panel = Color(0xE9162233)
 private val Accent = Color(0xFF9FE8E2)
 
 @Composable
+/** Scrollable by design: the full personalization catalogue must remain reachable on short TV screens. */
 internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInset: Dp = 112.dp) {
     Column(
         modifier = modifier.background(Color(0xE908101C))
