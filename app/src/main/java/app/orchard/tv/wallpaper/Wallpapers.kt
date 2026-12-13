@@ -211,7 +211,7 @@ object Wallpapers {
         started = true
         app = context.applicationContext
         measure(context).let { (w, h) -> screenW = w; screenH = h }
-        selectedId = (prefs.getString("selected", LATEST_DAILY) ?: LATEST_DAILY)
+        selectedId = (prefs.getString("selected", "grad:dunes_gold") ?: LATEST_DAILY)
             // A built-in wallpaper from before the Mac-style set: its nearest one now.
             .let { if (it.startsWith("grad:")) "grad:" + Gradients.currentKey(it.removePrefix("grad:")) else it }
         chosenScreensaver = when (val key = prefs.getString("screensaver", null)) {
