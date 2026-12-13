@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -943,6 +943,7 @@ fun HomeScreen(
                     val visibleRows = if (oneRow) 1 else 2
                     for (row in 0 until visibleRows) {
                         val rowApps = homeRows[row]
+                        val rowStart = if (row == 0) 0 else splitAt
                         if (rowApps.isNotEmpty()) {
                             LazyRow(
                                 state = ribbonStates[row],
@@ -956,8 +957,10 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(metrics.gap),
                                 userScrollEnabled = gridEnabled,
                             ) {
-                                items(rowApps, key = { app -> "ribbon:${apps.indexOf(app)}" }) { app ->
-                                    val index = apps.indexOf(app)
+                                // The row's base index makes keys and focus indices O(1);
+                                // indexOf(app) here used to scan the entire app list for every tile.
+                                itemsIndexed(rowApps, key = { localIndex, _ -> "ribbon:${rowStart + localIndex}" }) { localIndex, app ->
+                                    val index = rowStart + localIndex
                                     val virtualKey = "ribbon:$index"
                                     val col = index % columns
                                     val saverFade = remember(col) { { ((toSaver.value - 0.05f * col) / 0.6f).coerceIn(0f, 1f) } }
