@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - yaerial-foundation
+      - yaerial-v0.3.0-dev
     paths:
       - 'app/**'
       - 'gradle/**'

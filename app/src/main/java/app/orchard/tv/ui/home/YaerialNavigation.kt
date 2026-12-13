@@ -23,7 +23,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -267,8 +267,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 modifier = Modifier.fillMaxWidth().height(174.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                items(apps, key = { it.name }) { app ->
-                    val index = apps.indexOf(app)
+                itemsIndexed(apps, key = { _, app -> app.name }) { index, app ->
                     StoreAppCard(
                         app = app,
                         selected = selectedAppIndex == index,
