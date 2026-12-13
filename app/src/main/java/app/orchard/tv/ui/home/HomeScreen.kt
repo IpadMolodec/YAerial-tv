@@ -105,7 +105,6 @@ import app.orchard.tv.wallpaper.ScreensaverMode
 import app.orchard.tv.wallpaper.Wallpapers
 import app.orchard.tv.ui.components.liquidGlass
 import app.orchard.tv.ui.home.YaerialNavigationRail
-import app.orchard.tv.ui.home.YaerialStoreLanding
 import app.orchard.tv.ui.theme.LocalReducedMotion
 import app.orchard.tv.ui.theme.Motion
 import app.orchard.tv.ui.theme.Type
@@ -1014,15 +1013,6 @@ fun HomeScreen(
 
         homeShot?.let { shot -> Canvas(Modifier.fillMaxSize()) { drawImage(shot) } }
 
-        AnimatedVisibility(
-            visible = yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible,
-            enter = fadeIn(tween(150, easing = Motion.EaseOut)) +
-                slideInVertically(tween(210, easing = Motion.EaseOut)) { it / 18 },
-            exit = fadeOut(tween(110, easing = Motion.EaseOut)) +
-                slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 24 },
-        ) {
-            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = 148.dp)
-        }
         if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active && !navigationVisible) {
             Box(
                 Modifier.align(Alignment.CenterStart)
