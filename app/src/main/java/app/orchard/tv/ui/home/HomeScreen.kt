@@ -313,7 +313,6 @@ fun HomeScreen(
     val moving = vm.movingKey
     val reduced = LocalReducedMotion.current
     val density = LocalDensity.current
-    val homeWidth = with(density) { appContext.resources.displayMetrics.widthPixels.toDp() }
     val now by rememberNow()
     val scope = rememberCoroutineScope()
 
@@ -330,6 +329,7 @@ fun HomeScreen(
     val pillRequester = remember { FocusRequester() }
     val navigationHomeRequester = remember { FocusRequester() }
     val appContext = LocalContext.current
+    val homeWidth = with(density) { appContext.resources.displayMetrics.widthPixels.toDp() }
     val firmwareInputPanel = remember {
         SystemProbe.tclInputPanel(appContext) != null || SystemProbe.coocaaInputPanel(appContext) ||
             SystemProbe.tianciInputPanel(appContext) || SystemProbe.tclSourceManagerPanel(appContext) ||
