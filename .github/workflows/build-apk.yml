@@ -1,5 +1,6 @@
 name: Build Yaerial TV Standard APK
 
+# Manual and source-push builds for the yaerial-foundation branch.
 on:
   workflow_dispatch:
   push:
