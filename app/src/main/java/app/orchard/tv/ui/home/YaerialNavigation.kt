@@ -186,6 +186,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 StoreApp("mpv-android", "Минималистичный плеер для видео и сетевых потоков.", "GitHub · официальный проект", "mpv-latest", "mpv-android.apk", 0, "mpv", Color(0xFF42A5F5)),
             ),
             listOf(
+                StoreApp("Кинопоиск", "Официальный Android TV-клиент фильмов и сериалов.", "Google Play · официальный каталог", "", "", 0, "КИНОПОИСК", Color(0xFFF4C542), "ru.kinopoisk.tv"),
+                StoreApp("Кинопоиск Mod", "Неофициальная модификация от сообщества. Открывается тема обсуждения, не прямая загрузка APK.", "4PDA · сторонняя сборка · проверяйте отзывы и подпись", "", "", 0, "КИНОПОИСК MOD", Color(0xFFB58A32), communityUrl = "https://4pda.to/forum/index.php?showtopic=993445"),
+                StoreApp("VK Видео", "Видео, шоу, фильмы и трансляции для Android TV.", "Google Play · официальный каталог", "", "", 0, "VK ВИДЕО", Color(0xFF2787F5), "com.vk.tv"),
+                StoreApp("RUTUBE", "Видео, фильмы, сериалы и прямые эфиры.", "Google Play · официальный каталог", "", "", 0, "RUTUBE", Color(0xFFEF3939), "rtb.mobile.android"),
+                StoreApp("Wink", "Онлайн-кинотеатр и ТВ для Android TV.", "Google Play · официальный каталог", "", "", 0, "WINK", Color(0xFF7C4DFF), "ru.rt.video.app.tv"),
+                StoreApp("Иви", "Фильмы, сериалы, мультфильмы и ТВ.", "Google Play · официальный каталог", "", "", 0, "ИВИ", Color(0xFF5D5FEF), "ru.ivi.client"),
                 StoreApp("Netflix", "Фильмы и сериалы. Доступность зависит от региона и устройства.", "Google Play · официальный каталог", "", "", 0, "NETFLIX", Color(0xFFE50914), "com.netflix.ninja"),
                 StoreApp("Disney+", "Фильмы и сериалы Disney, Pixar, Marvel и других студий.", "Google Play · официальный каталог", "", "", 0, "Disney+", Color(0xFF153A73), "com.disney.disneyplus"),
                 StoreApp("Prime Video", "Фильмы, сериалы и оригинальные проекты Amazon.", "Google Play · официальный каталог", "", "", 0, "prime video", Color(0xFF176B9A), "com.amazon.amazonvideo.livingroom"),
@@ -353,8 +359,18 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     onClick = {
                         if (downloadId == null) {
                             val appToDownload = selectedApp
+                            val communityUrl = appToDownload.communityUrl
                             val playStoreId = appToDownload.playStoreId
-                            if (playStoreId != null) {
+                            if (communityUrl != null) {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(communityUrl))
+                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }.onFailure {
+                                    downloadStatus = "Не удалось открыть страницу сообщества"
+                                }
+                            } else if (playStoreId != null) {
                                 val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$playStoreId"))
                                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 runCatching { context.startActivity(marketIntent) }.onFailure {
@@ -397,7 +413,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     },
                     enabled = downloadId == null,
                     focusedScale = 1.04f,
-                    label = if (selectedApp.playStoreId != null) "Открыть в Google Play: ${selectedApp.name}" else if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
+                    label = when {
+                        selectedApp.communityUrl != null -> "Открыть тему сообщества: ${selectedApp.name}"
+                        selectedApp.playStoreId != null -> "Открыть в Google Play: ${selectedApp.name}"
+                        downloadId == null -> "Скачать APK: ${selectedApp.name}"
+                        else -> "Идёт загрузка"
+                    },
                     modifier = Modifier.width(190.dp).height(58.dp),
                 ) { state ->
                     Box(
@@ -407,7 +428,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            if (selectedApp.playStoreId != null) "Открыть Google Play" else if (downloadId == null) "Скачать APK" else "Загрузка…",
+                            when {
+                                selectedApp.communityUrl != null -> "Открыть тему 4PDA"
+                                selectedApp.playStoreId != null -> "Открыть Google Play"
+                                downloadId == null -> "Скачать APK"
+                                else -> "Загрузка…"
+                            },
                             style = Type.Caption.copy(
                                 color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF1D1D1F) else Color.White,
                                 fontWeight = FontWeight.SemiBold,
@@ -517,6 +543,7 @@ private data class StoreApp(
     val logoText: String = "",
     val logoColor: Color = Color(0xFF315D91),
     val playStoreId: String? = null,
+    val communityUrl: String? = null,
 )
 
 @Composable
