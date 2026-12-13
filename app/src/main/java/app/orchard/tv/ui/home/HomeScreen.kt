@@ -504,7 +504,9 @@ fun HomeScreen(
     BackHandler(enabled = overlay == Overlay.None && moving == null) {
         // Back from any Yaerial section returns to the Home page before the original
         // Aerial grid's Back behavior (top row / screensaver) can run.
-        if (yaerialPage != 0) {
+        if (navigationVisible) {
+            navigationVisible = false
+        } else if (yaerialPage != 0) {
             yaerialPage = 0
         } else {
             // tvOS: Back from inside the grid returns to the top row; Back on the top row starts
