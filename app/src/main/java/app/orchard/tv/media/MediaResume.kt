@@ -2,6 +2,7 @@ package app.orchard.tv.media
 
 import android.content.ComponentName
 import android.content.Context
+import android.app.PendingIntent
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -25,6 +26,7 @@ data class MediaResumeItem(
     val token: MediaSession.Token,
     val artwork: Bitmap,
     val durationMs: Long,
+    val sessionActivity: PendingIntent?,
 )
 
 object MediaResume {
@@ -81,7 +83,7 @@ object MediaResume {
             val artwork = old?.takeIf { it.token == controller.sessionToken }?.artwork
                 ?: Bitmap.createScaledBitmap(rawArtwork, minOf(rawArtwork.width, 720),
                     (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1), true)
-            found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration)
+            found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration, controller.sessionActivity)
             lastSeen[key] = now
             lastPosition[key] = position.coerceAtLeast(0L)
             controllers[key] = controller
@@ -109,9 +111,21 @@ object MediaResume {
         items = found.values.toList()
     }
 
-    /** Resume through the app's own session; unsupported/stale sessions simply fail harmlessly. */
+    /**
+     * Open the exact player screen when its session provides a session activity. Returning false
+     * lets the launcher fall back to the app's normal launch intent.
+     */
+    fun open(item: MediaResumeItem): Boolean {
+        val opened = runCatching {
+            item.sessionActivity?.send()
+            item.sessionActivity != null
+        }.getOrDefault(false)
+        if (opened) resume(item)
+        return opened
+    }
+
+    /** Ask the originating player to continue its existing session. */
     fun resume(item: MediaResumeItem) {
-        val controller = controllers[item.key] ?: return
-        runCatching { controller.transportControls.play() }
+        runCatching { controllers[item.key]?.transportControls?.play() }
     }
 }
