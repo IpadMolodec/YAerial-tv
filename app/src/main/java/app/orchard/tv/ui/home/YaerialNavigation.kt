@@ -172,7 +172,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
         ),
         listOf(
             StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk"),
-            StoreApp("F-Droid", "Каталог свободных Android-приложений. После установки обновляет каталог самостоятельно.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk"),
+            StoreApp("Spotify", "Музыка, альбомы, плейлисты и подкасты.", "Google Play · Spotify", "https://play.google.com/store/apps/details?id=com.spotify.music", "spotify.apk", true),
         ),
         listOf(
             StoreApp("TV Bro", "Браузер с интерфейсом для телевизора и управления пультом.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk"),
@@ -301,7 +301,9 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 }
                 Pressable(
                     onClick = {
-                        if (downloadId == null) {
+                        if (selectedApp.externalStore) {
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selectedApp.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                        } else if (downloadId == null) {
                             val appToDownload = selectedApp
                             downloadAppName = appToDownload.name
                             downloadProgress = 0
@@ -333,7 +335,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     },
                     enabled = downloadId == null,
                     focusedScale = 1.04f,
-                    label = if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
+                    label = if (selectedApp.externalStore) "Открыть Google Play: ${selectedApp.name}" else if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
                     modifier = Modifier.width(190.dp).height(58.dp),
                 ) { state ->
                     Box(
@@ -343,7 +345,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            if (downloadId == null) "Скачать APK" else "Загрузка…",
+                            if (selectedApp.externalStore) "Открыть Google Play" else if (downloadId == null) "Скачать APK" else "Загрузка…",
                             style = Type.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
                         )
                     }
@@ -393,6 +395,7 @@ private data class StoreApp(
     val source: String,
     val url: String,
     val fileName: String,
+    val externalStore: Boolean = false,
 )
 
 @Composable
@@ -420,9 +423,33 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                 .clip(RoundedCornerShape(16.dp))
                 .then(if (selected) Modifier.border(2.dp, Color(0xFF9FC7FF), RoundedCornerShape(16.dp)) else Modifier)
                 .background(surface)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
+            Box(
+                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(11.dp))
+                    .background(when (app.name) {
+                        "SmartTube" -> Color(0xFF9D2525)
+                        "VLC" -> Color(0xFFB76A18)
+                        "F-Droid" -> Color(0xFF2878A8)
+                        "TV Bro" -> Color(0xFF276B59)
+                        "Spotify" -> Color(0xFF176B43)
+                        else -> Color(0xFF354D70)
+                    }),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    when (app.name) {
+                        "SmartTube" -> "▶"
+                        "VLC" -> "◢"
+                        "F-Droid" -> "F"
+                        "TV Bro" -> "B"
+                        "Spotify" -> "≋"
+                        else -> app.name.take(1)
+                    },
+                    style = Type.Title.copy(color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold),
+                )
+            }
             BasicText(
                 app.name,
                 style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
