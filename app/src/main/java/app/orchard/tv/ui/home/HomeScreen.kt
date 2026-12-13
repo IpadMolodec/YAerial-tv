@@ -672,8 +672,8 @@ fun HomeScreen(
             },
     ) {
         // All installed apps live in one horizontal ribbon; there is no vertical app grid.
-        val rows = 1
-        val oneRow = true
+        val oneRow = AerialSettings.oneRowHome
+        val rows = if (oneRow) 1 else 2
         // In two rows the second is on screen already: down to it stays on the shelf, under the
         // same picture and plate, and only the row after it goes into the grid (issue #633: the
         // grid's frosted picture flashed up on the way to an app in the second row).

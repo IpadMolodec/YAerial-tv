@@ -70,6 +70,8 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
             })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsAction("Ряды приложений", if (AerialSettings.oneRowHome) "Один ряд" else "Два ряда", Glyph.Bag,
+                { AerialSettings.chooseOneRowHome(!AerialSettings.oneRowHome) })
             SettingsAction("Бесконечная лента", if (AerialSettings.infiniteHomeRow) "Включена" else "Выключена", Glyph.Bag,
                 { AerialSettings.chooseInfiniteHomeRow(!AerialSettings.infiniteHomeRow) })
         }
