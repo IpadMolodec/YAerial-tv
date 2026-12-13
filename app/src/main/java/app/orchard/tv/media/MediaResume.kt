@@ -34,6 +34,7 @@ object MediaResume {
     private const val KEEP_MS = 12L * 60L * 60L * 1000L
 
     private val lastSeen = HashMap<String, Long>()
+    private val lastPosition = HashMap<String, Long>()
     private val controllers = HashMap<String, MediaController>()
 
     var items by mutableStateOf<List<MediaResumeItem>>(emptyList())
@@ -68,6 +69,7 @@ object MediaResume {
                 (state.state == PlaybackState.STATE_STOPPED || state.state == PlaybackState.STATE_NONE)
             if (completed) {
                 lastSeen.remove(key)
+                lastPosition.remove(key)
                 controllers.remove(key)
                 continue
             }
@@ -81,14 +83,27 @@ object MediaResume {
                     (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1), true)
             found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration)
             lastSeen[key] = now
+            lastPosition[key] = position.coerceAtLeast(0L)
             controllers[key] = controller
         }
 
         // A paused player can temporarily drop out of the active-session list. Keep its last
         // known tile for a while; never interpret a vanished session as a watched video.
         for (item in items) {
-            if (item.key !in found && now - (lastSeen[item.key] ?: now) < KEEP_MS) {
+            if (item.key in found) continue
+            val last = lastPosition[item.key] ?: 0L
+            val finishedBeforeSessionClosed = item.durationMs > 0L &&
+                last >= (item.durationMs - 5_000L).coerceAtLeast(0L)
+            if (finishedBeforeSessionClosed) {
+                lastSeen.remove(item.key)
+                lastPosition.remove(item.key)
+                controllers.remove(item.key)
+            } else if (now - (lastSeen[item.key] ?: now) < KEEP_MS) {
                 found[item.key] = item
+            } else {
+                lastSeen.remove(item.key)
+                lastPosition.remove(item.key)
+                controllers.remove(item.key)
             }
         }
         items = found.values.toList()
