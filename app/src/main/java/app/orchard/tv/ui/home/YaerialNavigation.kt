@@ -266,6 +266,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     StoreAppCard(
                         app = app,
                         selected = selectedAppIndex == index,
+                        onFocus = { selectedAppIndex = index },
                         onClick = { selectedAppIndex = index },
                     )
                 }
@@ -395,13 +396,16 @@ private data class StoreApp(
 )
 
 @Composable
-private fun StoreAppCard(app: StoreApp, selected: Boolean, onClick: () -> Unit) {
+private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
     Pressable(
         onClick = onClick,
         focusedScale = 1.035f,
         label = "${app.name}. Выбрать приложение",
         modifier = Modifier.width(224.dp).height(126.dp),
     ) { state ->
+        LaunchedEffect(state.focused) {
+            if (state.focused) onFocus()
+        }
         val surface by animateColorAsState(
             targetValue = when {
                 state.focused -> Color(0xFF315D91)
