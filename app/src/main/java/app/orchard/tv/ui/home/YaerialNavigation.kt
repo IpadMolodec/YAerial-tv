@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -150,7 +151,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
         listOf(
             StoreApp("SmartTube", "YouTube-клиент для Android TV с управлением пультом.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube"),
             StoreApp("VLC", "Универсальный плеер для видео и аудио из локальных файлов и сети.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
-            StoreApp("Kodi", "Медиacenter с библиотекой фильмов, сериалов и дополнениями.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
+            StoreApp("Kodi", "Медиацентр с библиотекой фильмов, сериалов и дополнениями.", "Kodi · официальный сайт", "https://kodi.tv/download/android/"),
         ),
         listOf(
             StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "https://www.videolan.org/vlc/download-android.html"),
