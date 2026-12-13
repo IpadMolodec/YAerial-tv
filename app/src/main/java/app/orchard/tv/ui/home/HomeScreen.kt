@@ -495,7 +495,10 @@ fun HomeScreen(
         if (apps.isEmpty()) return
         val actual = index.coerceIn(0, apps.lastIndex)
         val target = if (!infiniteHomeRow) actual else {
-            val current = ribbonState.firstVisibleItemIndex
+            // Base the shortest-path choice on the focused tile, not the first partially
+            // visible item. Using firstVisibleItemIndex made one direction take a different
+            // virtual route and feel abruptly spring-loaded.
+            val current = focusedRibbonIndex.coerceIn(0, ribbonCount - 1)
             val currentApp = current % apps.size
             val forward = (actual - currentApp + apps.size) % apps.size
             val backward = forward - apps.size
