@@ -326,8 +326,9 @@ fun HomeScreen(
     var yaerialPage by remember { mutableStateOf(0) }
     var navigationVisible by remember { mutableStateOf(false) }
     var navigationHasFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(navigationVisible, navigationHasFocus) {
-        if (navigationVisible && !navigationHasFocus) {
+    var navigationHadFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(navigationVisible, navigationHasFocus, navigationHadFocus) {
+        if (navigationVisible && navigationHadFocus && !navigationHasFocus) {
             delay(140)
             if (!navigationHasFocus) navigationVisible = false
         }
@@ -987,6 +988,7 @@ fun HomeScreen(
                                 onHorizontalDrag = { change, amount ->
                                     dragDistance += amount
                                     if (dragDistance > 42.dp.toPx()) {
+                                        navigationHadFocus = false
                                         navigationVisible = true
                                         change.consume()
                                     }
@@ -1005,7 +1007,10 @@ fun HomeScreen(
             ) {
                 Box(
                     Modifier.fillMaxSize()
-                        .onFocusChanged { navigationHasFocus = it.hasFocus }
+                        .onFocusChanged {
+                            navigationHasFocus = it.hasFocus
+                            if (it.hasFocus) navigationHadFocus = true
+                        }
                         .pointerInput(navigationVisible) {
                             var dragDistance = 0f
                             detectHorizontalDragGestures(
