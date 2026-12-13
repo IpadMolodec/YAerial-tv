@@ -573,7 +573,15 @@ fun HomeScreen(
             dragged = false
             // Handled even when that is turned off: unhandled, Back would close Home itself.
             if (focusedRow > 0 || scrolled) focusApp(focusedIndex.coerceAtLeast(0) % columns)
-            else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
+            else if (infiniteHomeRow && AerialSettings.showNavigation) {
+                // An endless ribbon has no edge to use for opening navigation: Back is its entry.
+                navigationHadFocus = false
+                navigationVisible = true
+                scope.launch {
+                    withFrameNanos { }
+                    runCatching { navigationHomeRequester.requestFocus() }
+                }
+            } else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
         }
     }
 
