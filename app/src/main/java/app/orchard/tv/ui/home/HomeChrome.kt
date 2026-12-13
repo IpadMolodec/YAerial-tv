@@ -865,27 +865,36 @@ private fun PixelClock(
     val corner = if (large) 18.dp else 10.dp
     val gap = if (large) 7.dp else 4.dp
 
-    @Composable
-    fun Segment(text: String, foreground: Color, surface: Color) {
-        BasicText(
-            text,
-            style = font.copy(color = foreground, fontWeight = FontWeight.Bold, shadow = shadow),
-            modifier = Modifier
-                .drawBehind {
-                    drawRoundRect(
-                        color = surface,
-                        cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
-                    )
-                }
-                .padding(horizontal = horizontal, vertical = vertical),
-        )
-    }
-
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
-        Segment(hour, Color(0xFFB9F4EF), Color(0xFF1C6C70).copy(alpha = 0.72f))
+        PixelClockSegment(hour, font, shadow, Color(0xFFB9F4EF), Color(0xFF1C6C70).copy(alpha = 0.72f), horizontal, vertical, corner)
         BasicText(":", style = font.copy(color = Color.White.copy(alpha = 0.82f), fontWeight = FontWeight.Light, shadow = shadow))
-        Segment(minute, Color(0xFFE0D2FF), Color(0xFF62518B).copy(alpha = 0.76f))
+        PixelClockSegment(minute, font, shadow, Color(0xFFE0D2FF), Color(0xFF62518B).copy(alpha = 0.76f), horizontal, vertical, corner)
     }
+}
+
+@Composable
+private fun PixelClockSegment(
+    text: String,
+    font: androidx.compose.ui.text.TextStyle,
+    shadow: Shadow,
+    foreground: Color,
+    surface: Color,
+    horizontal: Dp,
+    vertical: Dp,
+    corner: Dp,
+) {
+    BasicText(
+        text,
+        style = font.copy(color = foreground, fontWeight = FontWeight.Bold, shadow = shadow),
+        modifier = Modifier
+            .drawBehind {
+                drawRoundRect(
+                    color = surface,
+                    cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
+                )
+            }
+            .padding(horizontal = horizontal, vertical = vertical),
+    )
 }
 
 /** A quiet, high-contrast dial with twelve marks and two hands. */
