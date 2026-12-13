@@ -131,11 +131,10 @@ import kotlin.math.roundToInt
 private val PlateMarginBottom = 30.dp
 
 /**
- * The gap between the two rows on one plate in two-row mode, with no names under them there: the
- * 50 dp the grid keeps for names left a wide empty band across the glass, and with four a row
- * pushed the plate up into the weather line.
+ * The compact gap between the two rows on a plate. It still leaves room for the focused tile's
+ * 24 dp name, drawn 10 dp below its tile, without letting that name touch the next row.
  */
-private val ShelfRowGap = 30.dp
+private val ShelfRowGap = 38.dp
 
 /**
  * Under the second row in two-row mode without a plate: its names and a margin. As much as the
