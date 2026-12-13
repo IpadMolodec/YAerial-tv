@@ -221,6 +221,10 @@ fun AppTile(
         animationSpec = if (pressed) tween(110, easing = Motion.EaseOut) else spring(dampingRatio = 1f, stiffness = 520f),
         label = "tile-scale",
     )
+    // A tiny one-shot pop makes each D-pad focus change easier to track across the room.
+    // It is a layer-only value: the tile's artwork is not recomposed or redrawn for the pulse.
+    val focusPulse = remember { Animatable(0f) }
+
     val liftState = animateFloatAsState(
         targetValue = if (focused || moving) 1f else 0f,
         animationSpec = spring(dampingRatio = 1f, stiffness = 380f),
@@ -283,7 +287,7 @@ fun AppTile(
                 Modifier
                     .size(width, height)
                     .graphicsLayer {
-                        zoom(scale)
+                        zoom(scale + focusPulse.value)
                         rotationY = leanY.value
                         rotationX = leanX.value
                         rotationZ = wobble?.value ?: 0f
@@ -323,7 +327,14 @@ fun AppTile(
                 }
                 .focusRequester(focusRequester)
                 .onFocusChanged {
-                    if (it.isFocused && !focused) Sounds.focusMoved()
+                    if (it.isFocused && !focused) {
+                        Sounds.focusMoved()
+                        if (!reduced) scope.launch {
+                            focusPulse.snapTo(0f)
+                            focusPulse.animateTo(0.018f, tween(75, easing = Motion.EaseOut))
+                            focusPulse.animateTo(0f, spring(dampingRatio = 0.78f, stiffness = 900f))
+                        }
+                    }
                     focused = it.isFocused
                     if (it.isFocused) onFocused() else {
                         pressed = false
@@ -538,7 +549,8 @@ fun AppTile(
                     .graphicsLayer {
                         val tileW = size.width - 2f * RingBleed.toPx()
                         val tileH = size.height - 2f * RingBleed.toPx()
-                        val t = (scale - 1f) / (FOCUSED_SCALE - 1f)
+                        val tileScale = scale + focusPulse.value
+                        val t = (tileScale - 1f) / (FOCUSED_SCALE - 1f)
                         scaleX = 1f + t * (focusedPx(tileW) / tileW - 1f)
                         scaleY = 1f + t * (focusedPx(tileH) / tileH - 1f)
                         rotationY = leanY.value
