@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -318,13 +318,11 @@ fun HomeScreen(
 
     val requesters = remember { HashMap<String, FocusRequester>() }
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
-    val ribbonStart = remember(apps.size, AerialSettings.infiniteHomeRow) {
-        if (apps.isEmpty() || !AerialSettings.infiniteHomeRow) 0
-        else 500_000 - (500_000 % apps.size)
-    }
-    val ribbonState = rememberLazyListState(initialFirstVisibleItemIndex = ribbonStart)
-    LaunchedEffect(apps.size, AerialSettings.infiniteHomeRow) {
-        if (apps.isNotEmpty()) ribbonState.scrollToItem(ribbonStart)
+    // A finite list keeps memory and focus bookkeeping bounded by the installed-app count.
+    val ribbonState = rememberLazyListState()
+    LaunchedEffect(apps) {
+        val activeKeys = apps.mapTo(HashSet()) { "ribbon:${it.key}" }
+        requesters.keys.retainAll(activeKeys)
     }
     val pillRequester = remember { FocusRequester() }
     val navigationHomeRequester = remember { FocusRequester() }
@@ -484,11 +482,11 @@ fun HomeScreen(
     fun focusApp(index: Int) {
         if (apps.isEmpty()) return
         val actual = index.coerceIn(0, apps.lastIndex)
-        val virtual = ribbonStart + actual
+        val app = apps[actual]
         scope.launch {
-            ribbonState.animateScrollToItem(virtual)
+            ribbonState.animateScrollToItem(actual)
             withFrameNanos { }
-            runCatching { requester("ribbon:$virtual").requestFocus() }
+            runCatching { requester("ribbon:${app.key}").requestFocus() }
         }
     }
 
@@ -582,7 +580,7 @@ fun HomeScreen(
                     e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
                     overlay == Overlay.None && moving == null && kidsLock == null &&
                     AerialSettings.showNavigation && !Restricted.active &&
-                    focusedIndex == 0 && !AerialSettings.infiniteHomeRow
+                    focusedIndex == 0
                 ) {
                     focusedKey = null
                     pillFocused = false
@@ -892,10 +890,7 @@ fun HomeScreen(
                     )
                 }
 
-                // A long virtual LazyRow gives every app its own moving card. In infinite mode
-                // the installed-app list repeats many times in both directions. LazyRow composes
-                // only the cards near the viewport, keeping the ribbon light on low-end TVs.
-                val ribbonCount = if (AerialSettings.infiniteHomeRow) 1_000_000 else apps.size
+                // A finite LazyRow composes only visible apps plus a small cache around the viewport.
                 LazyRow(
                     state = ribbonState,
                     modifier = Modifier
@@ -905,12 +900,9 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(metrics.gap),
                     userScrollEnabled = gridEnabled,
                 ) {
-                    items(count = ribbonCount, key = { it }) { virtualIndex ->
-                        if (apps.isNotEmpty()) {
-                            val index = virtualIndex % apps.size
-                            val app = apps[index]
-                            val virtualKey = "ribbon:$virtualIndex"
-                            val col = virtualIndex % columns
+                    itemsIndexed(apps, key = { _, app -> app.key }) { index, app ->
+                            val virtualKey = "ribbon:${app.key}"
+                            val col = index % columns
                             val saverFade = remember(col) { { ((toSaver.value - 0.05f * col) / 0.6f).coerceIn(0f, 1f) } }
                             AppTile(
                                 app = app,
@@ -956,7 +948,6 @@ fun HomeScreen(
                                 showName = true,
                                 nameOnPlate = plate != null,
                             )
-                        }
                     }
                 }
             }
@@ -1106,10 +1097,10 @@ fun HomeScreen(
                         val key = focusedKey
                         val selected = key?.let { apps.indexOfFirst { app -> app.key == it } } ?: -1
                         if (selected >= 0) {
-                            val target = requester("ribbon:${ribbonStart + selected}")
+                            val target = requester("ribbon:${apps[selected].key}")
                             down = target; left = target; right = target
                         } else if (apps.isNotEmpty()) {
-                            val first = requester("ribbon:${ribbonStart}")
+                            val first = requester("ribbon:${apps.first().key}")
                             left = first; right = first
                         }
                     }

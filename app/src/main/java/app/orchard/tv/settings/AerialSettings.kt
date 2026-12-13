@@ -125,9 +125,6 @@ object AerialSettings {
     /** Show the quick navigation rail on Home. */
     var showNavigation by mutableStateOf(true); private set
 
-    /** Wrap horizontally at the ends of each Home app row. */
-    var infiniteHomeRow by mutableStateOf(true); private set
-
     /**
      * Apps a row on Home: [HOME_COLUMNS]. Folders follow the same setting.
      */
@@ -268,7 +265,6 @@ object AerialSettings {
         pinArrows = prefs.getBoolean("pin_arrows", false)
         oneRowHome = prefs.getBoolean("one_row_home", true)
         showNavigation = prefs.getBoolean("show_navigation", true)
-        infiniteHomeRow = prefs.getBoolean("infinite_home_row", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
@@ -341,11 +337,6 @@ object AerialSettings {
     fun chooseShowNavigation(on: Boolean) {
         showNavigation = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_navigation", on) }
-    }
-
-    fun chooseInfiniteHomeRow(on: Boolean) {
-        infiniteHomeRow = on
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("infinite_home_row", on) }
     }
 
     fun chooseOneRowHome(on: Boolean) {

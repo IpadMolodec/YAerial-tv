@@ -59,10 +59,6 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
             SettingsAction("Все названия", if (AerialSettings.showAllNames) "Показаны" else "Только выбранное", Glyph.Info,
                 { AerialSettings.chooseShowAllNames(!AerialSettings.showAllNames) })
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SettingsAction("Бесконечная лента", if (AerialSettings.infiniteHomeRow) "Включена" else "Выключена", Glyph.Bag,
-                { AerialSettings.chooseInfiniteHomeRow(!AerialSettings.infiniteHomeRow) })
-        }
         Spacer(Modifier.height(2.dp))
     }
 }
