@@ -937,7 +937,9 @@ fun HomeScreen(
                     Modifier
                         .fillMaxWidth()
                         .offset { IntOffset(0, with(density) { metrics.topRowY.roundToPx() } - lift.roundToInt()) },
-                    verticalArrangement = Arrangement.spacedBy((metrics.shelfSecond - metrics.tileH - 50.dp).coerceAtLeast(0.dp)),
+                    // LazyRow measures only the tile height; app names draw beyond it.
+                    // Keep the full shelf gap here so names never collide with the next row.
+                    verticalArrangement = Arrangement.spacedBy((metrics.shelfSecond - metrics.tileH).coerceAtLeast(0.dp)),
                 ) {
                     val visibleRows = if (oneRow) 1 else 2
                     for (row in 0 until visibleRows) {
