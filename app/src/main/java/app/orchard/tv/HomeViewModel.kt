@@ -14,6 +14,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.orchard.tv.apps.AppCatalog
 import app.orchard.tv.media.MediaResume
+import app.orchard.tv.media.MediaResumeItem
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.apps.AppNames
 import app.orchard.tv.apps.LayoutOps
@@ -110,6 +111,8 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
 
     /** A folder's tile picture with the apps it was made from, so it is redrawn only when they change. */
     private val folderArt = HashMap<String, Pair<List<TileArt>, TileArt>>()
+    // Media tile artwork is expensive to wrap and bake. Reuse it while the session item is stable.
+    private val mediaTileCache = HashMap<String, Pair<MediaResumeItem, AppEntry>>()
     var loaded by mutableStateOf(false); private set
 
     var overlay by mutableStateOf<Overlay>(Overlay.None)
@@ -447,31 +450,37 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             Restricted.active -> Restricted.allowed.mapNotNull { key -> kidsCandidates.firstOrNull { it.key == key } }
             else -> AerialSettings.previewApps.takeIf { it > 0 }?.let { arrangement.home.take(it) } ?: arrangement.home
         }
-        apps = if (Restricted.active || MediaResume.items.isEmpty()) homeApps else {
+        val nextApps = if (Restricted.active || MediaResume.items.isEmpty()) homeApps else {
+            val activeMediaKeys = MediaResume.items.mapTo(HashSet()) { it.key }
+            mediaTileCache.keys.retainAll(activeMediaKeys)
             val mediaTiles = MediaResume.items.mapNotNull { item ->
-                val launch = context.packageManager.getLeanbackLaunchIntentForPackage(item.packageName)
-                    ?: context.packageManager.getLaunchIntentForPackage(item.packageName)
-                    ?: return@mapNotNull null
-                val component = launch.component
-                    ?: context.packageManager.resolveActivity(launch, 0)?.activityInfo?.let {
-                        android.content.ComponentName(it.packageName, it.name)
-                    }
-                    ?: return@mapNotNull null
-                AppEntry(
-                    packageName = item.packageName,
-                    label = item.title,
-                    component = component,
-                    leanback = launch.categories?.contains(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER) == true,
-                    removable = false,
-                    art = TileArtFactory.fromBanner(BitmapDrawable(context.resources, item.artwork)),
-                    mediaResume = item,
-                )
+                mediaTileCache[item.key]?.takeIf { it.first === item }?.second ?: run {
+                    val launch = context.packageManager.getLeanbackLaunchIntentForPackage(item.packageName)
+                        ?: context.packageManager.getLaunchIntentForPackage(item.packageName)
+                        ?: return@mapNotNull null
+                    val component = launch.component
+                        ?: context.packageManager.resolveActivity(launch, 0)?.activityInfo?.let {
+                            android.content.ComponentName(it.packageName, it.name)
+                        }
+                        ?: return@mapNotNull null
+                    AppEntry(
+                        packageName = item.packageName,
+                        label = item.title,
+                        component = component,
+                        leanback = launch.categories?.contains(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER) == true,
+                        removable = false,
+                        art = TileArtFactory.fromBanner(BitmapDrawable(context.resources, item.artwork)),
+                        mediaResume = item,
+                    ).also { mediaTileCache[item.key] = item to it }
+                }
             }
             val byPackage = mediaTiles.groupBy { it.packageName }.toMutableMap()
             homeApps.flatMap { app ->
                 listOf(app) + byPackage.remove(app.packageName).orEmpty()
             }
         }
+        // Avoid notifying Compose when arranging produced the same ordered tiles.
+        if (nextApps != apps) apps = nextApps
         AppCatalog.home = arrangement.home
         AppCatalog.folderApps = arrangement.folders
         AppCatalog.hiddenApps = arrangement.hidden
