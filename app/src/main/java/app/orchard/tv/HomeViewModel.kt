@@ -1,6 +1,7 @@
 package app.orchard.tv
 
 import android.app.Application
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.orchard.tv.apps.AppCatalog
+import app.orchard.tv.media.MediaResume
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.apps.AppNames
 import app.orchard.tv.apps.LayoutOps
@@ -228,6 +230,15 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { snapshotFlow { SourceLooks.all }.drop(1).collect { if (loaded) arrange() } }
         // An app renamed on the phone page.
         viewModelScope.launch { snapshotFlow { AppNames.all }.drop(1).collect { if (loaded) arrange() } }
+        // MediaSession tiles join their originating app and update when a player publishes a new item.
+        viewModelScope.launch {
+            snapshotFlow { MediaResume.items }.drop(1).collect {
+                if (loaded) {
+                    arrange()
+                    prepareFaces()
+                }
+            }
+        }
         viewModelScope.launch { snapshotFlow { AerialSettings.previewApps }.drop(1).collect { if (loaded) arrange() } }
         // Into or out of Kids and Elders mode, or its tiles chosen: another Home.
         viewModelScope.launch {
@@ -431,9 +442,35 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
         }
         AppCatalog.kidsCandidates = kidsCandidates
         if (kids) noteKidsPackages()
-        apps = when {
+        val homeApps = when {
             Restricted.active -> Restricted.allowed.mapNotNull { key -> kidsCandidates.firstOrNull { it.key == key } }
             else -> AerialSettings.previewApps.takeIf { it > 0 }?.let { arrangement.home.take(it) } ?: arrangement.home
+        }
+        apps = if (Restricted.active || MediaResume.items.isEmpty()) homeApps else {
+            val mediaTiles = MediaResume.items.mapNotNull { item ->
+                val launch = context.packageManager.getLeanbackLaunchIntentForPackage(item.packageName)
+                    ?: context.packageManager.getLaunchIntentForPackage(item.packageName)
+                    ?: return@mapNotNull null
+                val component = launch.component
+                    ?: context.packageManager.resolveActivity(launch, 0)?.activityInfo?.let {
+                        android.content.ComponentName(it.packageName, it.name)
+                    }
+                    ?: return@mapNotNull null
+                AppEntry(
+                    packageName = item.packageName,
+                    label = item.title,
+                    component = component,
+                    leanback = launch.categories?.contains(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER) == true,
+                    removable = false,
+                    art = TileArtFactory.fromBanner(BitmapDrawable(context.resources, item.artwork)),
+                    mediaResume = item,
+                )
+            }
+            val byPackage = mediaTiles.groupBy { it.packageName }.toMutableMap()
+            val interleaved = homeApps.flatMap { app ->
+                listOf(app) + byPackage.remove(app.packageName).orEmpty()
+            }
+            interleaved + byPackage.values.flatten()
         }
         AppCatalog.home = arrangement.home
         AppCatalog.folderApps = arrangement.folders
