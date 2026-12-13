@@ -52,12 +52,16 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 { AerialSettings.chooseAppShape(when (AerialSettings.appShape) { AppTileShape.Rectangular -> AppTileShape.Square; AppTileShape.Square -> AppTileShape.Circle; AppTileShape.Circle -> AppTileShape.Rectangular }) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SettingsAction("Приложений в ряду", AerialSettings.homeColumns.toString(), Glyph.Bag,
+            SettingsAction("Приложений в ряду", "${AerialSettings.homeColumns} · 2–14", Glyph.Bag,
                 { AerialSettings.chooseHomeColumns(if (AerialSettings.homeColumns >= 14) 2 else AerialSettings.homeColumns + 1) })
             SettingsAction("Стеклянная подложка", if (AerialSettings.homePlate) "Включена" else "Выключена", Glyph.Photo,
                 { AerialSettings.chooseHomePlate(!AerialSettings.homePlate) })
             SettingsAction("Все названия", if (AerialSettings.showAllNames) "Показаны" else "Только выбранное", Glyph.Info,
                 { AerialSettings.chooseShowAllNames(!AerialSettings.showAllNames) })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsAction("Бесконечная лента", if (AerialSettings.infiniteHomeRow) "Включена" else "Выключена", Glyph.Bag,
+                { AerialSettings.chooseInfiniteHomeRow(!AerialSettings.infiniteHomeRow) })
         }
         Spacer(Modifier.height(2.dp))
     }

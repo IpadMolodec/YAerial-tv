@@ -22,6 +22,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -152,20 +154,33 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val downloadManager = remember { context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager }
-    val categories = listOf(
-        Triple("Видео", "Кинотеатры и видеоплееры", "Приложения для фильмов, сериалов и локального видео."),
-        Triple("Инструменты", "Полезные приложения для ТВ", "Браузеры и свободные каталоги приложений."),
-    )
-    val catalog = listOf(
+    val categories = remember {
         listOf(
-            StoreApp("SmartTube", "YouTube-клиент с интерфейсом для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk", R.drawable.store_smarttube),
-            StoreApp("VLC", "Универсальный видеоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk", R.drawable.store_vlc),
-        ),
+            Triple("Видео", "Кино и видеоплееры", "Клиенты видео и проигрыватели для телевизора."),
+            Triple("Медиатека", "Своя коллекция фильмов", "Приложения для домашнего медиасервера и библиотеки."),
+            Triple("Инструменты", "Браузеры и каталоги", "Свободные магазины и полезные инструменты."),
+        )
+    }
+    val catalog = remember {
         listOf(
-            StoreApp("TV Bro", "Браузер с интерфейсом для телевизора и управления пультом.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk", R.drawable.store_tvbro),
-            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk", R.drawable.store_fdroid),
-        ),
-    )
+            listOf(
+                StoreApp("SmartTube", "YouTube-клиент для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk", R.drawable.store_smarttube),
+                StoreApp("VLC", "Универсальный видеоплеер.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk", R.drawable.store_vlc),
+                StoreApp("Just Player", "Лёгкий плеер для локального видео и потоков.", "GitHub · официальный проект", "justplayer-latest", "just-player.apk", 0, "JP", Color(0xFF405A78)),
+                StoreApp("NewPipe", "Открытый видеоклиент. Управление пультом зависит от ТВ.", "GitHub · официальный проект", "newpipe-latest", "newpipe.apk", 0, "NP", Color(0xFFFF7A32)),
+            ),
+            listOf(
+                StoreApp("Jellyfin", "Медиатека с собственным сервером.", "GitHub · официальный проект", "jellyfin-latest", "jellyfin.apk", 0, "JF", Color(0xFF6B4EFF)),
+                StoreApp("Nova Video Player", "Плеер фильмов с постерами и каталогизацией.", "GitHub · официальный проект", "nova-latest", "nova.apk", 0, "NOVA", Color(0xFF2475C8)),
+            ),
+            listOf(
+                StoreApp("TV Bro", "Браузер с интерфейсом для телевизора.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk", R.drawable.store_tvbro),
+                StoreApp("F-Droid", "Каталог свободных приложений.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk", R.drawable.store_fdroid),
+                StoreApp("Obtainium", "Обновление приложений напрямую от разработчиков.", "GitHub · официальный проект", "obtainium-latest", "obtainium.apk", 0, "OB", Color(0xFF315D91)),
+                StoreApp("Droid-ify", "Удобный клиент каталога F-Droid.", "GitHub · официальный проект", "droidify-latest", "droid-ify.apk", 0, "D", Color(0xFF319B70)),
+            ),
+        )
+    }
     val apps = catalog[selectedCategory]
     val selectedApp = apps[selectedAppIndex.coerceIn(apps.indices)]
 
@@ -248,8 +263,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                apps.forEachIndexed { index, app ->
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().height(174.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                items(apps, key = { it.name }) { app ->
+                    val index = apps.indexOf(app)
                     StoreAppCard(
                         app = app,
                         selected = selectedAppIndex == index,
@@ -345,6 +364,28 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
 }
 
 private fun resolveStoreDownloadUrl(url: String): String {
+    if (url == "jellyfin-latest") {
+        return githubLatestAsset("jellyfin/jellyfin-androidtv") { it.endsWith("-release.apk") }
+    }
+    if (url == "justplayer-latest") {
+        return githubLatestAsset("moneytoo/Player") { it.startsWith("Just.Player.") && it.endsWith(".apk") && !it.contains("legacy") }
+    }
+    if (url == "newpipe-latest") {
+        return githubLatestAsset("TeamNewPipe/NewPipe") { it.endsWith(".apk") && !it.contains("apksigner31") }
+    }
+    if (url == "droidify-latest") {
+        return githubLatestAsset("Droid-ify/client") { it == "app-release.apk" }
+    }
+    if (url == "obtainium-latest") {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
+            ?: error("Архитектура телевизора не поддерживается")
+        return githubLatestAsset("ImranR98/Obtainium") { it == "app-$abi-release.apk" }
+    }
+    if (url == "nova-latest") {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
+            ?: error("Архитектура телевизора не поддерживается")
+        return githubLatestAsset("nova-video-player/aos-AVP") { it.contains("-$abi-release.apk") }
+    }
     if (url == "tvbro-latest") {
         val connection = URL("https://api.github.com/repos/truefedex/tv-bro/releases/latest")
             .openConnection() as HttpURLConnection
@@ -374,6 +415,26 @@ private fun resolveStoreDownloadUrl(url: String): String {
     return url
 }
 
+private fun githubLatestAsset(repository: String, matches: (String) -> Boolean): String {
+    val connection = URL("https://api.github.com/repos/$repository/releases/latest")
+        .openConnection() as HttpURLConnection
+    connection.connectTimeout = 12000
+    connection.readTimeout = 15000
+    connection.setRequestProperty("Accept", "application/vnd.github+json")
+    try {
+        val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+        val assets = json.getJSONArray("assets")
+        for (index in 0 until assets.length()) {
+            val asset = assets.getJSONObject(index)
+            val name = asset.getString("name")
+            if (matches(name)) return asset.getString("browser_download_url")
+        }
+        error("В последнем релизе $repository не найден подходящий APK")
+    } finally {
+        connection.disconnect()
+    }
+}
+
 private data class StoreApp(
     val name: String,
     val description: String,
@@ -381,15 +442,17 @@ private data class StoreApp(
     val url: String,
     val fileName: String,
     val iconRes: Int,
+    val logoText: String = "",
+    val logoColor: Color = Color(0xFF315D91),
 )
 
 @Composable
 private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, onClick: () -> Unit) {
     Pressable(
         onClick = onClick,
-        focusedScale = 1.035f,
+        focusedScale = 1.045f,
         label = "${app.name}. Выбрать приложение",
-        modifier = Modifier.width(224.dp).height(126.dp),
+        modifier = Modifier.width(164.dp).height(164.dp),
     ) { state ->
         LaunchedEffect(state.focused) {
             if (state.focused) onFocus()
@@ -403,37 +466,42 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
             label = "storeAppSurface",
         )
+        val cardShape = RoundedCornerShape(20.dp)
         Column(
             modifier = Modifier.fillMaxSize()
-                .clip(RoundedCornerShape(16.dp))
-                .then(if (selected) Modifier.border(2.dp, Color(0xFF9FC7FF), RoundedCornerShape(16.dp)) else Modifier)
+                .clip(cardShape)
+                .then(if (selected || state.focused) Modifier.border(2.dp, Color(0xFF9FC7FF), cardShape) else Modifier)
                 .background(surface)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
-                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(11.dp))
-                    .background(Color.White.copy(alpha = 0.96f))
+                Modifier.width(72.dp).height(72.dp).clip(RoundedCornerShape(18.dp))
+                    .background(if (app.iconRes != 0) Color.White else app.logoColor)
                     .padding(8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(
-                    painter = painterResource(app.iconRes),
-                    contentDescription = app.name,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                )
+                if (app.iconRes != 0) {
+                    Image(
+                        painter = painterResource(app.iconRes),
+                        contentDescription = app.name,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    BasicText(
+                        app.logoText,
+                        style = Type.Title.copy(color = Color.White, fontWeight = FontWeight.Bold),
+                    )
+                }
             }
             BasicText(
                 app.name,
-                style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
             )
             BasicText(
-                app.description,
-                style = Type.Caption.copy(color = Color.White.copy(alpha = 0.78f)),
-            )
-            BasicText(
-                if (selected) "Выбрано" else "Нажмите OK для выбора",
+                if (selected) "Выбрано" else "Выбрать",
                 style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
             )
         }

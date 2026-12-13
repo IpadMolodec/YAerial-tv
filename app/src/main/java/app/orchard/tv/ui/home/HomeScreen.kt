@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -50,6 +50,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -119,6 +120,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
@@ -318,11 +320,18 @@ fun HomeScreen(
 
     val requesters = remember { HashMap<String, FocusRequester>() }
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
-    // A finite list keeps memory and focus bookkeeping bounded by the installed-app count.
+    val infiniteHomeRow = AerialSettings.infiniteHomeRow && apps.isNotEmpty()
+    val ribbonCount = if (infiniteHomeRow) 1_000_000 else apps.size
+    val ribbonStart = if (infiniteHomeRow) 500_000 - (500_000 % apps.size) else 0
     val ribbonState = rememberLazyListState()
-    LaunchedEffect(apps) {
-        val activeKeys = apps.mapTo(HashSet()) { "ribbon:${it.key}" }
-        requesters.keys.retainAll(activeKeys)
+    // Keep only requesters for cards currently composed by LazyRow. The virtual ribbon can be
+    // effectively endless without retaining one FocusRequester for every card ever visited.
+    LaunchedEffect(ribbonState) {
+        snapshotFlow {
+            ribbonState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
+                (info.key as? Int)?.let { "ribbon:$it" }
+            }.toSet()
+        }.collect { visibleKeys -> requesters.keys.retainAll(visibleKeys) }
     }
     val pillRequester = remember { FocusRequester() }
     val navigationHomeRequester = remember { FocusRequester() }
@@ -335,6 +344,8 @@ fun HomeScreen(
     }
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
+    var focusedRibbonIndex by remember { mutableIntStateOf(0) }
+    var ribbonSetup by remember { mutableStateOf<Pair<List<AppEntry>, Boolean>?>(null) }
     var yaerialPage by remember { mutableStateOf(0) }
     var navigationVisible by remember { mutableStateOf(false) }
     var navigationHasFocus by remember { mutableStateOf(false) }
@@ -482,17 +493,30 @@ fun HomeScreen(
     fun focusApp(index: Int) {
         if (apps.isEmpty()) return
         val actual = index.coerceIn(0, apps.lastIndex)
-        val app = apps[actual]
+        val target = if (!infiniteHomeRow) actual else {
+            val current = ribbonState.firstVisibleItemIndex
+            val currentApp = current % apps.size
+            val forward = (actual - currentApp + apps.size) % apps.size
+            val backward = forward - apps.size
+            (current + if (kotlin.math.abs(backward) < forward) backward else forward)
+                .coerceIn(0, ribbonCount - 1)
+        }
         scope.launch {
-            ribbonState.animateScrollToItem(actual)
+            ribbonState.animateScrollToItem(target)
             withFrameNanos { }
-            runCatching { requester("ribbon:${app.key}").requestFocus() }
+            runCatching { requester("ribbon:$target").requestFocus() }
         }
     }
 
     // First focus once the apps are in; afterwards, put focus back wherever it was when an overlay closes.
-    LaunchedEffect(vm.loaded, overlay) {
+    LaunchedEffect(vm.loaded, overlay, apps, infiniteHomeRow) {
         if (!vm.loaded || overlay != Overlay.None) return@LaunchedEffect
+        val setup = apps to infiniteHomeRow
+        if (ribbonSetup != setup) {
+            if (apps.isNotEmpty()) ribbonState.scrollToItem(ribbonStart)
+            focusedRibbonIndex = ribbonStart
+            ribbonSetup = setup
+        }
         withFrameNanos { }
         val wanted = focusAfterOverlay
         focusAfterOverlay = null
@@ -580,7 +604,7 @@ fun HomeScreen(
                     e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
                     overlay == Overlay.None && moving == null && kidsLock == null &&
                     AerialSettings.showNavigation && !Restricted.active &&
-                    focusedIndex == 0
+                    !infiniteHomeRow && focusedIndex == 0
                 ) {
                     focusedKey = null
                     pillFocused = false
@@ -890,7 +914,8 @@ fun HomeScreen(
                     )
                 }
 
-                // A finite LazyRow composes only visible apps plus a small cache around the viewport.
+                // A large virtual range feels endless; LazyRow composes only the visible cards.
+                // Requesters are pruned above, so memory use stays tied to the viewport.
                 LazyRow(
                     state = ribbonState,
                     modifier = Modifier
@@ -900,8 +925,10 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(metrics.gap),
                     userScrollEnabled = gridEnabled,
                 ) {
-                    itemsIndexed(apps, key = { _, app -> app.key }) { index, app ->
-                            val virtualKey = "ribbon:${app.key}"
+                    items(count = ribbonCount, key = { it }) { virtualIndex ->
+                            val index = virtualIndex % apps.size
+                            val app = apps[index]
+                            val virtualKey = "ribbon:$virtualIndex"
                             val col = index % columns
                             val saverFade = remember(col) { { ((toSaver.value - 0.05f * col) / 0.6f).coerceIn(0f, 1f) } }
                             AppTile(
@@ -915,6 +942,7 @@ fun HomeScreen(
                                 opacity = { 1f - saverFade() },
                                 onFocused = {
                                     focusedKey = app.key
+                                    focusedRibbonIndex = virtualIndex
                                     lastFocusedIndex = index
                                     pillFocused = false
                                 },
@@ -1094,14 +1122,10 @@ fun HomeScreen(
                     // too: an elder who strayed up here pressed them and nothing moved (#1215).
                     // Without that tile, left is the row's last and right its first.
                     .focusProperties {
-                        val key = focusedKey
-                        val selected = key?.let { apps.indexOfFirst { app -> app.key == it } } ?: -1
-                        if (selected >= 0) {
-                            val target = requester("ribbon:${apps[selected].key}")
+                        val targetIndex = if (focusedKey != null) focusedRibbonIndex else ribbonStart
+                        if (apps.isNotEmpty()) {
+                            val target = requester("ribbon:$targetIndex")
                             down = target; left = target; right = target
-                        } else if (apps.isNotEmpty()) {
-                            val first = requester("ribbon:${apps.first().key}")
-                            left = first; right = first
                         }
                     }
                     .graphicsLayer {
