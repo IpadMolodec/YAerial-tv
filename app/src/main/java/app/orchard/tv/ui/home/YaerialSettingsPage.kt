@@ -6,7 +6,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -78,9 +76,9 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                     AerialSettings.largeClock, { AerialSettings.chooseLargeClock(!AerialSettings.largeClock) }, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ClockChoice("Классические", "12:45", ClockStyle.Classic)
-                ClockChoice("Pixel", "12 : 45", ClockStyle.Pixel)
-                ClockChoice("Циферблат", "◷", ClockStyle.Dial)
+                ClockChoice("Классические", "12:45", ClockStyle.Classic, Modifier.weight(1f))
+                ClockChoice("Pixel", "12 : 45", ClockStyle.Pixel, Modifier.weight(1f))
+                ClockChoice("Циферблат", "◷", ClockStyle.Dial, Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ChoiceCard("Автоформат", if (AerialSettings.clockHours == ClockHours.System) "Как в системе" else "Не выбран", Glyph.Info,
@@ -153,13 +151,13 @@ private fun SettingsSection(title: String, subtitle: String, content: @Composabl
 }
 
 @Composable
-private fun ClockChoice(title: String, preview: String, style: ClockStyle) {
+private fun ClockChoice(title: String, preview: String, style: ClockStyle, modifier: Modifier) {
     val selected = AerialSettings.clockStyle == style
     Pressable(
         onClick = { AerialSettings.chooseClockStyle(style) },
         focusedScale = 1.025f,
         label = "Стиль часов: $title",
-        modifier = Modifier.weight(1f).height(72.dp),
+        modifier = modifier.height(72.dp),
     ) { state ->
         val shape = RoundedCornerShape(15.dp)
         val bg = animateFloatAsState(if (selected) 0.25f else if (state.focused) 0.18f else 0.07f,
