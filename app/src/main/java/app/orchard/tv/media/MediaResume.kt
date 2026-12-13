@@ -1,0 +1,101 @@
+package app.orchard.tv.media
+
+import android.content.ComponentName
+import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSession
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * Media sessions are the public Android bridge used by players to expose the currently playing
+ * item. We only create a tile when a session explicitly identifies itself as video (or supplies
+ * video dimensions), and it provides both a title and artwork.
+ */
+data class MediaResumeItem(
+    val key: String,
+    val packageName: String,
+    val title: String,
+    val token: MediaSession.Token,
+    val artwork: Bitmap,
+    val durationMs: Long,
+)
+
+object MediaResume {
+    private const val VIDEO_TYPE = "android.media.metadata.MEDIA_TYPE"
+    private const val VIDEO_WIDTH = "android.media.metadata.VIDEO_WIDTH"
+    private const val VIDEO_HEIGHT = "android.media.metadata.VIDEO_HEIGHT"
+    private const val KEEP_MS = 12L * 60L * 60L * 1000L
+
+    private val lastSeen = HashMap<String, Long>()
+    private val controllers = HashMap<String, MediaController>()
+
+    var items by mutableStateOf<List<MediaResumeItem>>(emptyList())
+        private set
+
+    /** Safe to call when notification-listener access has not been granted. */
+    fun refresh(context: Context, listener: ComponentName) {
+        val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+            ?: return
+        val active = runCatching { manager.getActiveSessions(listener) }.getOrNull() ?: return
+        val now = SystemClock.elapsedRealtime()
+        val previous = items.associateBy { it.key }
+        val found = LinkedHashMap<String, MediaResumeItem>()
+
+        for (controller in active) {
+            val metadata = controller.metadata ?: continue
+            val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
+                ?.takeIf { it.isNotBlank() } ?: metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+                ?.takeIf { it.isNotBlank() } ?: continue
+            val isVideo = metadata.getString(VIDEO_TYPE).equals("video", ignoreCase = true) ||
+                metadata.getLong(VIDEO_WIDTH) > 0L || metadata.getLong(VIDEO_HEIGHT) > 0L
+            if (!isVideo) continue
+
+            val packageName = controller.packageName ?: continue
+            val key = "media:$packageName:${title.hashCode()}"
+            val duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
+            val state = controller.playbackState
+            val position = state?.position ?: 0L
+            val completed = duration > 0L &&
+                position >= (duration - 5_000L).coerceAtLeast(0L) &&
+                state?.state in setOf(PlaybackState.STATE_STOPPED, PlaybackState.STATE_NONE)
+            if (completed) {
+                lastSeen.remove(key)
+                controllers.remove(key)
+                continue
+            }
+
+            val old = previous[key]
+            val rawArtwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: continue
+            val artwork = old?.takeIf { it.token == controller.sessionToken }?.artwork
+                ?: Bitmap.createScaledBitmap(rawArtwork, minOf(rawArtwork.width, 720),
+                    (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1), true)
+            found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration)
+            lastSeen[key] = now
+            controllers[key] = controller
+        }
+
+        // A paused player can temporarily drop out of the active-session list. Keep its last
+        // known tile for a while; never interpret a vanished session as a watched video.
+        for (item in items) {
+            if (item.key !in found && now - (lastSeen[item.key] ?: now) < KEEP_MS) {
+                found[item.key] = item
+            }
+        }
+        items = found.values.toList()
+    }
+
+    /** Resume through the app's own session; unsupported/stale sessions simply fail harmlessly. */
+    fun resume(item: MediaResumeItem) {
+        val controller = controllers[item.key] ?: return
+        runCatching { controller.transportControls.play() }
+    }
+}
