@@ -99,7 +99,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.orchard.tv.R
 import app.orchard.tv.settings.AerialSettings
-import app.orchard.tv.settings.ClockHours\nimport app.orchard.tv.settings.ClockStyle\nimport kotlin.math.cos\nimport kotlin.math.sin\nimport kotlin.math.PI
+import app.orchard.tv.settings.ClockHours
+import app.orchard.tv.settings.ClockStyle
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.PI
 import app.orchard.tv.wallpaper.Images
 import app.orchard.tv.system.NetKind
 import app.orchard.tv.system.NetworkStatus

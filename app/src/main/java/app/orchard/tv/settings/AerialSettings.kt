@@ -193,7 +193,8 @@ object AerialSettings {
     var clockRight by mutableStateOf(false); private set
 
     /** The date and weather over a big clock above the top row, instead of one small line in the corner. */
-    var largeClock by mutableStateOf(false); private set\n    var clockStyle by mutableStateOf(ClockStyle.Classic); private set
+    var largeClock by mutableStateOf(false); private set
+    var clockStyle by mutableStateOf(ClockStyle.Classic); private set
 
     /**
      * How often "My Photos, in turn" moves to the next photo, in minutes; a day (1440) unless the
@@ -301,7 +302,8 @@ object AerialSettings {
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
         clockRight = prefs.getBoolean("clock_right", false)
-        largeClock = prefs.getBoolean("large_clock", false)\n        clockStyle = ClockStyle.of(prefs.getString("clock_style", null))
+        largeClock = prefs.getBoolean("large_clock", false)
+        clockStyle = ClockStyle.of(prefs.getString("clock_style", null))
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
         homeLocked = prefs.getBoolean("home_locked", false)
         photoMinutes = prefs.getInt("photo_minutes", DAY_MINUTES).takeIf { it in PHOTO_MINUTES } ?: DAY_MINUTES

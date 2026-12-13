@@ -939,7 +939,7 @@ fun HomeScreen(
                         .drawWithContent {
                             if (hasPlate) {
                                 val inset = with(density) { (metrics.margin - PlatePadH).toPx() }
-                                clipRect(left = inset, right = size.width - inset) { drawContent() }
+                                clipRect(left = inset, right = size.width - inset) { this@drawWithContent.drawContent() }
                             } else drawContent()
                         }
                         .offset { IntOffset(0, with(density) { metrics.topRowY.roundToPx() } - lift.roundToInt()) },
