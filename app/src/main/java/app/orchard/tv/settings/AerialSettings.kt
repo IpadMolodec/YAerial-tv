@@ -15,7 +15,10 @@ import app.orchard.tv.wallpaper.AerialQuality
 import java.security.MessageDigest
 
 enum class AppTileShape(val key: String) {
-    Rectangular("rectangular"), Square("square"), Circle("circle");
+    Rectangular("rectangular"), Square("square"), Circle("circle"),
+    RoundedSquare("rounded_square"), Triangle("triangle"), Diamond("diamond"),
+    Pentagon("pentagon"), Hexagon("hexagon"), Octagon("octagon"),
+    Capsule("capsule"), DoubleBubble("double_bubble");
 
     companion object {
         fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Rectangular
@@ -274,7 +277,13 @@ object AerialSettings {
         pinHash = prefs.getString("pin_hash", null)
         pinSet = pinHash != null
         pinArrows = prefs.getBoolean("pin_arrows", false)
-        oneRowHome = prefs.getBoolean("one_row_home", true)
+        if (!prefs.getBoolean("two_row_home_default_v1", false)) {
+            prefs.edit {
+                putBoolean("one_row_home", false)
+                putBoolean("two_row_home_default_v1", true)
+            }
+        }
+        oneRowHome = prefs.getBoolean("one_row_home", false)
         showNavigation = prefs.getBoolean("show_navigation", true)
         infiniteHomeRow = prefs.getBoolean("infinite_home_row", false)
         peekNextRow = prefs.getBoolean("peek_next_row", true)

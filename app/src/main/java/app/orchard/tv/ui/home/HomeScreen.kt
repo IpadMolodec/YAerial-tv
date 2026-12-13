@@ -933,6 +933,12 @@ fun HomeScreen(
                     state = ribbonState,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .drawWithContent {
+                            if (hasPlate) {
+                                val inset = with(density) { (metrics.margin - PlatePadH).toPx() }
+                                clipRect(left = inset, right = size.width - inset) { drawContent() }
+                            } else drawContent()
+                        }
                         .offset { IntOffset(0, with(density) { metrics.topRowY.roundToPx() } - lift.roundToInt()) },
                     contentPadding = PaddingValues(start = metrics.startMargin, end = metrics.margin),
                     horizontalArrangement = Arrangement.spacedBy(metrics.gap),

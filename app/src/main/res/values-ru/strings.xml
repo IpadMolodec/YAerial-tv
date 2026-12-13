@@ -148,9 +148,9 @@
     <string name="st_plate_none">Нет</string>
     <string name="st_sounds">Звуки</string>
     <string name="st_sounds_hint">Звук при перемещении фокуса, выборе и нажатии «Назад», как на Apple TV.</string>
-    <string name="st_sounds_tv_hint">Собственные звуки клавиш телевизора, как в его меню. Если они выключены в настройках телевизора, звука не будет: тогда выберите Yaerial.</string>
+    <string name="st_sounds_tv_hint">Собственные звуки клавиш телевизора, как в его меню. Если они выключены в настройках телевизора, звука не будет: тогда выберите Aerial.</string>
     <string name="st_sounds_tv">ТВ</string>
-    <string name="st_sounds_aerial">Yaerial</string>
+    <string name="st_sounds_aerial">Aerial</string>
     <string name="st_on">Вкл.</string>
     <string name="st_off">Выкл.</string>
     <string name="st_hidden_apps">Скрытые приложения</string>
@@ -243,6 +243,14 @@
     <string name="st_shape_rectangular">Прямоугольная</string>
     <string name="st_shape_square">Квадратная</string>
     <string name="st_shape_circle">Круглая</string>
+    <string name="st_shape_rounded_square">Скруглённый квадрат</string>
+    <string name="st_shape_triangle">Треугольник</string>
+    <string name="st_shape_diamond">Ромб</string>
+    <string name="st_shape_pentagon">Пятиугольник</string>
+    <string name="st_shape_hexagon">Шестиугольник</string>
+    <string name="st_shape_octagon">Восьмиугольник</string>
+    <string name="st_shape_capsule">Капсула</string>
+    <string name="st_shape_double_bubble">Два шара</string>
     <string name="st_columns_hint">Сколько приложений помещается в ряд на главном экране и в папках. Можно выбрать от 2 до 14.</string>
     <string name="st_peek">Второй ряд</string>
     <string name="st_peek_show">Выглядывает</string>

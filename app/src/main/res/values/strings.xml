@@ -156,9 +156,9 @@
     <string name="st_plate_none">None</string>
     <string name="st_sounds">Sounds</string>
     <string name="st_sounds_hint">A sound as focus moves, and on select and Back, as on Apple TV.</string>
-    <string name="st_sounds_tv_hint">The TV\'s own key sounds, as in its menus. Silent if key sounds are off in the TV\'s settings: choose Yaerial then.</string>
+    <string name="st_sounds_tv_hint">The TV\'s own key sounds, as in its menus. Silent if key sounds are off in the TV\'s settings: choose Aerial then.</string>
     <string name="st_sounds_tv">TV</string>
-    <string name="st_sounds_aerial">Yaerial</string>
+    <string name="st_sounds_aerial">Aerial</string>
     <string name="st_on">On</string>
     <string name="st_off">Off</string>
     <string name="st_hidden_apps">Hidden Apps</string>
@@ -251,6 +251,14 @@
     <string name="st_shape_rectangular">Rectangular</string>
     <string name="st_shape_square">Square</string>
     <string name="st_shape_circle">Circular</string>
+    <string name="st_shape_rounded_square">Rounded square</string>
+    <string name="st_shape_triangle">Triangle</string>
+    <string name="st_shape_diamond">Diamond</string>
+    <string name="st_shape_pentagon">Pentagon</string>
+    <string name="st_shape_hexagon">Hexagon</string>
+    <string name="st_shape_octagon">Octagon</string>
+    <string name="st_shape_capsule">Capsule</string>
+    <string name="st_shape_double_bubble">Double bubble</string>
     <string name="st_columns_hint">How many apps fit across Home, and in folders. Choose from 2 to 14.</string>
     <string name="st_peek">Second Row</string>
     <string name="st_peek_show">Peek</string>

@@ -49,8 +49,8 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 { AerialSettings.chooseEffects(when (AerialSettings.effects) { Effects.Auto -> Effects.Full; Effects.Full -> Effects.Lite; Effects.Lite -> Effects.Auto }) })
             SettingsAction("Подсветка фокуса", if (AerialSettings.focusStyle == FocusStyle.HighContrast) "Контрастная" else "Стандартная", Glyph.Sun,
                 { AerialSettings.chooseFocusStyle(if (AerialSettings.focusStyle == FocusStyle.HighContrast) FocusStyle.Standard else FocusStyle.HighContrast) })
-            SettingsAction("Форма плиток", when (AerialSettings.appShape) { AppTileShape.Rectangular -> "Прямоугольник"; AppTileShape.Square -> "Квадрат"; AppTileShape.Circle -> "Круг" }, Glyph.Photo,
-                { AerialSettings.chooseAppShape(when (AerialSettings.appShape) { AppTileShape.Square -> AppTileShape.Rectangular; AppTileShape.Rectangular -> AppTileShape.Circle; AppTileShape.Circle -> AppTileShape.Square }) })
+            SettingsAction("Форма плиток", AerialSettings.appShape.key, Glyph.Photo,
+                { val shapes = AppTileShape.entries; AerialSettings.chooseAppShape(shapes[(shapes.indexOf(AerialSettings.appShape) + 1) % shapes.size]) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAction("Приложений в ряду", "${AerialSettings.homeColumns} · 2–14", Glyph.Bag,
