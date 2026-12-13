@@ -141,6 +141,9 @@ private const val RIM_AT_REST = 0.07f
 
 // High-contrast focus frame: a white ring this far outside the tile, as tvOS draws it.
 private val RingGap = 5.dp
+// Extra drawing area around a tile: the white focus frame must not be clipped
+// by the tile-sized Canvas or the ribbon's viewport.
+private val RingBleed = RingGap + RingWidth + 3.dp
 private val ShadowBlur = 14.dp
 private val ShadowDrop = 12.dp
 private val RingWidth = 3.dp
@@ -528,9 +531,16 @@ fun AppTile(
             // exactly as the tile does: same lift, lean, push and jiggle.
             Canvas(
                 Modifier
-                    .size(width, height)
+                    // The Canvas is larger than the tile but offset back over it. Its centre
+                    // stays exactly on the tile, while the frame can draw beyond all four edges.
+                    .size(width + RingBleed * 2, height + RingBleed * 2)
+                    .offset(x = -RingBleed, y = -RingBleed)
                     .graphicsLayer {
-                        zoom(scale)
+                        val tileW = size.width - 2f * RingBleed.toPx()
+                        val tileH = size.height - 2f * RingBleed.toPx()
+                        val t = (scale - 1f) / (FOCUSED_SCALE - 1f)
+                        scaleX = 1f + t * (focusedPx(tileW) / tileW - 1f)
+                        scaleY = 1f + t * (focusedPx(tileH) / tileH - 1f)
                         rotationY = leanY.value
                         rotationX = leanX.value
                         rotationZ = wobble?.value ?: 0f
@@ -538,17 +548,18 @@ fun AppTile(
                         translationY = push.value.y
                         cameraDistance = 14f * density
                         alpha = ring * ringIn * opacity()
-                        // No offscreen buffer while fading: it would be only tile-sized and clip the
-                        // frame down to the four corner arcs that reach inside the tile's bounds.
+                        // ModulateAlpha avoids an offscreen buffer that would clip the outer frame.
                         compositingStrategy = CompositingStrategy.ModulateAlpha
                     },
             ) {
-                // The frame grows out from the tile to its place: drawn at its full gap, pulled in
-                // by what the gap still lacks.
-                val frame = ringFrame(size.width.roundToInt(), size.height.roundToInt(), tileCorner.toPx(), RingGap.toPx(), RingWidth.toPx(), 1.dp.toPx())
+                // Draw in the tile's coordinate space, with RingBleed pixels reserved on each side.
+                val bleed = RingBleed.toPx()
+                val tileW = size.width - 2f * bleed
+                val tileH = size.height - 2f * bleed
+                val frame = ringFrame(tileW.roundToInt(), tileH.roundToInt(), tileCorner.toPx(), RingGap.toPx(), RingWidth.toPx(), 1.dp.toPx())
                 val e = frame.ext - RingGap.toPx() * 0.6f * (1f - ringIn)
-                translate(-e, -e) {
-                    scale((size.width + 2 * e) / frame.image.width, (size.height + 2 * e) / frame.image.height, pivot = Offset.Zero) {
+                translate(bleed - e, bleed - e) {
+                    scale((tileW + 2 * e) / frame.image.width, (tileH + 2 * e) / frame.image.height, pivot = Offset.Zero) {
                         drawImage(frame.image)
                     }
                 }
