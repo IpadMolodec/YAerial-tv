@@ -353,13 +353,13 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     Box(
                         Modifier.fillMaxSize()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (state.focused) Color(0xFFF5F5F7) else Color.White.copy(alpha = 0.14f)),
+                            .background(if (state.focused) if (AerialSettings.liquidGlassEnabled) Color(0xFFF5F5F7) else Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
                             if (downloadId == null) "Скачать APK" else "Загрузка…",
                             style = Type.Caption.copy(
-                                color = if (state.focused) Color(0xFF1D1D1F) else Color.White,
+                                color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF1D1D1F) else Color.White,
                                 fontWeight = FontWeight.SemiBold,
                             ),
                         )
@@ -470,9 +470,9 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
         }
         val surface by animateColorAsState(
             targetValue = when {
-                state.focused -> Color(0xFFF5F5F7)
-                selected -> Color.White.copy(alpha = 0.18f)
-                else -> Color.White.copy(alpha = 0.075f)
+                state.focused -> if (AerialSettings.liquidGlassEnabled) Color(0xFFF5F5F7) else Color(0xFF35465C)
+                selected -> Color.White.copy(alpha = if (AerialSettings.liquidGlassEnabled) 0.18f else 0.12f)
+                else -> Color.White.copy(alpha = if (AerialSettings.liquidGlassEnabled) 0.075f else 0.045f)
             },
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
             label = "storeAppSurface",
@@ -518,7 +518,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
             BasicText(
                 app.name,
                 style = Type.Headline.copy(
-                    color = if (state.focused) Color(0xFF1D1D1F) else Color.White,
+                    color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF1D1D1F) else Color.White,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp,
                 ),
@@ -527,7 +527,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                 BasicText(
                     app.description,
                     style = Type.Caption.copy(
-                        color = if (state.focused) Color(0xFF48484A) else Color.White.copy(alpha = 0.84f),
+                        color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF48484A) else Color.White.copy(alpha = 0.84f),
                         fontSize = 9.sp,
                     ),
                 )
@@ -562,9 +562,9 @@ private fun StoreCategoryCard(
         ) { state ->
             val cardColor by animateColorAsState(
                 targetValue = when {
-                    state.focused -> Color(0xFFF5F5F7)
-                    selected -> Color.White.copy(alpha = 0.20f)
-                    else -> Color.White.copy(alpha = 0.09f)
+                    state.focused -> if (AerialSettings.liquidGlassEnabled) Color(0xFFF5F5F7) else Color(0xFF35465C)
+                    selected -> Color.White.copy(alpha = if (AerialSettings.liquidGlassEnabled) 0.20f else 0.12f)
+                    else -> Color.White.copy(alpha = if (AerialSettings.liquidGlassEnabled) 0.09f else 0.045f)
                 },
                 animationSpec = spring(stiffness = Spring.StiffnessMedium),
                 label = "storeCategoryColor",
@@ -586,7 +586,7 @@ private fun StoreCategoryCard(
                 BasicText(
                     subtitle,
                     style = Type.Caption.copy(
-                        color = if (state.focused) Color(0xFF48484A) else Color.White.copy(alpha = 0.76f),
+                        color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF48484A) else Color.White.copy(alpha = 0.76f),
                     ),
                 )
             }

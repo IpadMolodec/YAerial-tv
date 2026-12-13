@@ -175,6 +175,9 @@ object AerialSettings {
      */
     var homeLocked by mutableStateOf(false); private set
 
+    /** Whether panels use the Liquid Glass material or the classic solid surfaces. */
+    var liquidGlassEnabled by mutableStateOf(true); private set
+
     /** The Liquid Glass plate under the top row; some prefer the apps straight on the wallpaper (#151). */
     var homePlate by mutableStateOf(true); private set
 
@@ -294,6 +297,7 @@ object AerialSettings {
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
         homeLocked = prefs.getBoolean("home_locked", false)
         photoMinutes = prefs.getInt("photo_minutes", DAY_MINUTES).takeIf { it in PHOTO_MINUTES } ?: DAY_MINUTES
+        liquidGlassEnabled = prefs.getBoolean("liquid_glass_enabled", true)
         homePlate = prefs.getBoolean("home_plate", true)
         chosenAppNamesMode = AppNamesMode.of(prefs.getString("app_names_mode", null) ?: if (prefs.getBoolean("show_all_names", false)) "all" else "focused")
         wallpaperAlwaysMoves = prefs.getBoolean("wallpaper_always_moves", false)
@@ -389,6 +393,11 @@ object AerialSettings {
     fun chooseUiSounds(kind: UiSounds) {
         uiSounds = kind
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("ui_sounds_kind", kind.key) }
+    }
+
+    fun chooseLiquidGlass(on: Boolean) {
+        liquidGlassEnabled = on
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("liquid_glass_enabled", on) }
     }
 
     fun chooseHomePlate(on: Boolean) {

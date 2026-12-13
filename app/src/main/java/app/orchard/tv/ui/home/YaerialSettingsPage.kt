@@ -65,6 +65,8 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 { val shapes = AppTileShape.entries; AerialSettings.chooseAppShape(shapes[(shapes.indexOf(AerialSettings.appShape) + 1) % shapes.size]) })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            SettingsAction("Стиль интерфейса", if (AerialSettings.liquidGlassEnabled) "Liquid Glass" else "Классический", Glyph.Photo,
+                { AerialSettings.chooseLiquidGlass(!AerialSettings.liquidGlassEnabled) })
             SettingsAction("Приложений в ряду", "${AerialSettings.homeColumns} · 2–14", Glyph.Bag,
                 { AerialSettings.chooseHomeColumns(if (AerialSettings.homeColumns >= 14) 2 else AerialSettings.homeColumns + 1) })
             SettingsAction("Стеклянная подложка", if (AerialSettings.homePlate) "Включена" else "Выключена", Glyph.Photo,
