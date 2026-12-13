@@ -179,53 +179,11 @@ fun AppTile(
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
-    val customShape = tileShape !in setOf(AppTileShape.Rectangular, AppTileShape.Square, AppTileShape.Circle, AppTileShape.RoundedSquare)
-    val tileCorner = when (tileShape) {
-        AppTileShape.Circle -> width / 2
-        else -> if (customShape) 0.dp else Corner
-    }
+    val customShape = false
+    val tileCorner = if (tileShape == AppTileShape.Circle) width / 2 else Corner
     val tileClipShape = when (tileShape) {
         AppTileShape.Circle -> CircleShape
-        AppTileShape.Capsule -> GenericShape { size, _ ->
-            val r = size.height / 2
-            moveTo(r, 0f); lineTo(size.width - r, 0f)
-            quadraticTo(size.width, 0f, size.width, r)
-            lineTo(size.width, size.height - r)
-            quadraticTo(size.width, size.height, size.width - r, size.height)
-            lineTo(r, size.height); quadraticTo(0f, size.height, 0f, size.height - r)
-            lineTo(0f, r); quadraticTo(0f, 0f, r, 0f); close()
-        }
-        AppTileShape.Triangle -> GenericShape { size, _ ->
-            moveTo(size.width / 2, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()
-        }
-        AppTileShape.Diamond -> GenericShape { size, _ ->
-            moveTo(size.width / 2, 0f); lineTo(size.width, size.height / 2)
-            lineTo(size.width / 2, size.height); lineTo(0f, size.height / 2); close()
-        }
-        AppTileShape.Pentagon -> GenericShape { size, _ ->
-            for (i in 0 until 5) {
-                val angle = Math.PI * 2.0 * i / 5.0 - Math.PI / 2.0
-                val x = size.width / 2 + size.width * 0.49f * kotlin.math.cos(angle).toFloat()
-                val y = size.height / 2 + size.height * 0.49f * kotlin.math.sin(angle).toFloat()
-                if (i == 0) moveTo(x, y) else lineTo(x, y)
-            }; close()
-        }
-        AppTileShape.Hexagon -> GenericShape { size, _ ->
-            moveTo(size.width * .25f, 0f); lineTo(size.width * .75f, 0f)
-            lineTo(size.width, size.height * .5f); lineTo(size.width * .75f, size.height)
-            lineTo(size.width * .25f, size.height); lineTo(0f, size.height * .5f); close()
-        }
-        AppTileShape.Octagon -> GenericShape { size, _ ->
-            val x = size.width * .29f; val y = size.height * .29f
-            moveTo(x, 0f); lineTo(size.width - x, 0f); lineTo(size.width, y)
-            lineTo(size.width, size.height - y); lineTo(size.width - x, size.height)
-            lineTo(x, size.height); lineTo(0f, size.height - y); lineTo(0f, y); close()
-        }
-        AppTileShape.DoubleBubble -> GenericShape { size, _ ->
-            addOval(Rect(0f, size.height * .08f, size.width * .68f, size.height * .92f))
-            addOval(Rect(size.width * .32f, size.height * .08f, size.width, size.height * .92f))
-        }
-        AppTileShape.Rectangular, AppTileShape.Square, AppTileShape.RoundedSquare -> RoundedCornerShape(Corner)
+        AppTileShape.Rectangular, AppTileShape.Square -> RoundedCornerShape(Corner)
     }
 
     var focused by remember { mutableStateOf(false) }
@@ -695,7 +653,7 @@ object TileFaces {
         val h = tileH.roundToInt()
         val fw = if (focused) focusedPx(tileW) else w
         val fh = if (focused) focusedPx(tileH) else h
-        val radius = if (AerialSettings.appShape in setOf(AppTileShape.Rectangular, AppTileShape.Square, AppTileShape.RoundedSquare)) Corner.value * density * fw / w else 0f
+        val radius = if (AerialSettings.appShape in setOf(AppTileShape.Rectangular, AppTileShape.Square)) Corner.value * density * fw / w else 0f
         val rim = 0.5f * density * fw / w
         if (!focused) {
             val key = (w.toLong() shl 32) or h.toLong()
