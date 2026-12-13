@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +45,8 @@ private val Accent = Color(0xFF9FE8E2)
 internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInset: Dp = 112.dp) {
     Column(
         modifier = modifier.background(Color(0xE908101C))
-            .padding(start = contentStartInset, end = 72.dp, top = 38.dp, bottom = 28.dp),
+            .padding(start = contentStartInset, end = 72.dp, top = 38.dp, bottom = 28.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(15.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -68,7 +71,7 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
 
         SettingsSection("ЧАСЫ И ИНФОРМАЦИЯ", "Положение, размер и оформление часов") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChoiceCard("Слева", "Верхний левый угол", Glyph.Clock,
+                ChoiceCard("Слева", "Верхний левый угол", Glyph.Sun,
                     !AerialSettings.clockRight, { AerialSettings.chooseClockRight(false) }, Modifier.weight(1f))
                 ChoiceCard("Справа", "Верхний правый угол", Glyph.Clock,
                     AerialSettings.clockRight, { AerialSettings.chooseClockRight(true) }, Modifier.weight(1f))
