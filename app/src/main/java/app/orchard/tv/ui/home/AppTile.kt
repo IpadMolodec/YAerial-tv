@@ -179,7 +179,7 @@ fun AppTile(
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
-    val customShape = tileShape !in setOf(AppTileShape.Rectangular, AppTileShape.Square, AppTileShape.Circle)
+    val customShape = tileShape !in setOf(AppTileShape.Rectangular, AppTileShape.Square, AppTileShape.Circle, AppTileShape.RoundedSquare)
     val tileCorner = when (tileShape) {
         AppTileShape.Circle -> width / 2
         else -> if (customShape) 0.dp else Corner
