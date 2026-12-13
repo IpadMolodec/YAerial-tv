@@ -669,8 +669,18 @@ private fun tileFace(back: ImageBitmap, w: Int, h: Int, radius: Float, rimWidth:
     val bitmap = createBitmap(w, h)
     android.graphics.Canvas(bitmap).apply {
         val fill = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+            // Center-crop instead of scaling X and Y independently: square and circular tiles
+            // must not squash wide source artwork or TV banners.
             shader = BitmapShader(src, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
-                .apply { setLocalMatrix(Matrix().apply { setScale(w.toFloat() / src.width, h.toFloat() / src.height) }) }
+                .apply {
+                    val factor = maxOf(w.toFloat() / src.width, h.toFloat() / src.height)
+                    val scaledW = src.width * factor
+                    val scaledH = src.height * factor
+                    setLocalMatrix(Matrix().apply {
+                        setScale(factor, factor)
+                        postTranslate((w - scaledW) / 2f, (h - scaledH) / 2f)
+                    })
+                }
         }
         drawPath(smoothRectPath(Rect(0f, 0f, w.toFloat(), h.toFloat()), radius).asAndroidPath(), fill)
         drawBitmap(tileRim(w, h, radius, rimWidth, RIM_AT_REST).asAndroidBitmap(), 0f, 0f, null)
