@@ -180,10 +180,13 @@ fun AppTile(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
     val customShape = false
-    val tileCorner = if (tileShape == AppTileShape.Circle) width / 2 else Corner
+    // Keep corner proportions tied to tile height: the 16:9 tile and square tile
+    // get the same visual softness, while a circle uses its exact half-width radius.
+    val tileCorner = if (tileShape == AppTileShape.Circle) minOf(width, height) / 2
+        else minOf(width, height) * TILE_CORNER_FRACTION
     val tileClipShape = when (tileShape) {
         AppTileShape.Circle -> CircleShape
-        AppTileShape.Rectangular, AppTileShape.Square -> RoundedCornerShape(Corner)
+        AppTileShape.Rectangular, AppTileShape.Square -> RoundedCornerShape(tileCorner)
     }
 
     var focused by remember { mutableStateOf(false) }
@@ -456,10 +459,10 @@ fun AppTile(
                 // show at once instead of waiting for the faces.
                 fun face(fw: Int, fh: Int): ImageBitmap? = TileFaces.ready(art.back, fw, fh)
                     ?: if (TileFaces.background) null
-                    else TileFaces.face(art.back, fw, fh, (if (customShape || tileShape == AppTileShape.Circle) 0f else Corner.toPx()) * fw / w, 0.5.dp.toPx() * fw / w)
-                val shape = BitmapShader(smoothMask(w, h, if (customShape || tileShape == AppTileShape.Circle) 0f else Corner.toPx()), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+                    else TileFaces.face(art.back, fw, fh, tileCorner.toPx() * fw / w, 0.5.dp.toPx() * fw / w)
+                val shape = BitmapShader(smoothMask(w, h, tileCorner.toPx()), Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
                     .apply { setLocalMatrix(Matrix().apply { setScale(size.width / w, size.height / h) }) }
-                val rim = tileRim(w, h, if (customShape || tileShape == AppTileShape.Circle) 0f else Corner.toPx(), 0.5.dp.toPx())
+                val rim = tileRim(w, h, tileCorner.toPx(), 0.5.dp.toPx())
                 var lastGlintLift = -1f
                 var lastGlintLean = Float.NaN
                 var cachedGlint: ShaderBrush? = null
@@ -653,7 +656,7 @@ object TileFaces {
         val h = tileH.roundToInt()
         val fw = if (focused) focusedPx(tileW) else w
         val fh = if (focused) focusedPx(tileH) else h
-        val radius = if (AerialSettings.appShape in setOf(AppTileShape.Rectangular, AppTileShape.Square)) Corner.value * density * fw / w else 0f
+        val radius = minOf(w, h) * (if (AerialSettings.appShape == AppTileShape.Circle) 0.5f else TILE_CORNER_FRACTION) * fw / w
         val rim = 0.5f * density * fw / w
         if (!focused) {
             val key = (w.toLong() shl 32) or h.toLong()
