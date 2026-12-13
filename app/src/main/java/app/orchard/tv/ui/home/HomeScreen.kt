@@ -324,9 +324,10 @@ fun HomeScreen(
     val ribbonCount = if (infiniteHomeRow) 1_000_000 else apps.size
     val ribbonStart = if (infiniteHomeRow) 500_000 - (500_000 % apps.size) else 0
     val ribbonState = rememberLazyListState()
-    // Keep only requesters for cards currently composed by LazyRow. The virtual ribbon can be
-    // effectively endless without retaining one FocusRequester for every card ever visited.
-    LaunchedEffect(ribbonState) {
+    // In finite mode the requester map is bounded by the installed app count. Only prune it
+    // while the optional virtual ribbon is enabled.
+    LaunchedEffect(ribbonState, infiniteHomeRow) {
+        if (!infiniteHomeRow) return@LaunchedEffect
         snapshotFlow {
             ribbonState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
                 (info.key as? Int)?.let { "ribbon:$it" }

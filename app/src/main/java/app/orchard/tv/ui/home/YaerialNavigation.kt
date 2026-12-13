@@ -88,6 +88,12 @@ internal fun YaerialNavigationRail(
             selected = selected == 1,
             onClick = { onSelect(1) },
         )
+        YaerialNavigationItem(
+            label = "Персонализация",
+            glyph = Glyph.Sun,
+            selected = selected == 2,
+            onClick = { onSelect(2) },
+        )
     }
 }
 

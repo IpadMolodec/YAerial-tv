@@ -41,7 +41,7 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
             .padding(start = contentStartInset, end = 100.dp, top = 62.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        BasicText("Настройки Yaerial", style = Type.LargeTitle.copy(color = Color.White))
+        BasicText("Персонализация", style = Type.LargeTitle.copy(color = Color.White))
         BasicText("Настрой внешний вид главного экрана", style = Type.Callout.copy(color = Color.White.copy(alpha = 0.7f)))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAction("Анимации", when (AerialSettings.effects) { Effects.Auto -> "Авто"; Effects.Full -> "Максимум"; Effects.Lite -> "Лёгкие" }, Glyph.Sun,
