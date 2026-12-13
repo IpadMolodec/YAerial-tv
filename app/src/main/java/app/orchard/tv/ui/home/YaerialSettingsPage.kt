@@ -73,7 +73,7 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ChoiceCard("Слева", "Верхний левый угол", Glyph.Sun,
                     !AerialSettings.clockRight, { AerialSettings.chooseClockRight(false) }, Modifier.weight(1f))
-                ChoiceCard("Справа", "Верхний правый угол", Glyph.Clock,
+                ChoiceCard("Справа", "Верхний правый угол", Glyph.Sun,
                     AerialSettings.clockRight, { AerialSettings.chooseClockRight(true) }, Modifier.weight(1f))
                 ChoiceCard("Крупные часы", if (AerialSettings.largeClock) "Включены" else "Обычный размер", Glyph.Sun,
                     AerialSettings.largeClock, { AerialSettings.chooseLargeClock(!AerialSettings.largeClock) }, Modifier.weight(1f))
