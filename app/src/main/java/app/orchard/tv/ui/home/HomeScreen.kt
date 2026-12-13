@@ -313,6 +313,7 @@ fun HomeScreen(
     val moving = vm.movingKey
     val reduced = LocalReducedMotion.current
     val density = LocalDensity.current
+    val homeWidth = with(density) { appContext.resources.displayMetrics.widthPixels.toDp() }
     val now by rememberNow()
     val scope = rememberCoroutineScope()
 
@@ -804,7 +805,6 @@ fun HomeScreen(
             // there are, which sit at its left: sized to three apps it read as a stray panel (#284).
             // In two rows it holds both: under the top row alone, the second sat beside it on the
             // bare wallpaper, as if left off the shelf.
-            val homeWidth = maxWidth
             val plate = if (apps.isEmpty() || !AerialSettings.homePlate) null else with(density) {
                 Rect(
                     (metrics.margin - PlatePadH).toPx(),
