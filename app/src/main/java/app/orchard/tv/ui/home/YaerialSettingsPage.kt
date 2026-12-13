@@ -55,7 +55,6 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 BasicText("Персонализация", style = Type.LargeTitle.copy(color = Color.White, fontWeight = FontWeight.Bold))
                 BasicText("Собери внешний вид главного экрана под себя", style = Type.Callout.copy(color = Color.White.copy(alpha = 0.62f)))
             }
-            BasicText("ВНЕШНИЙ ВИД  /  YAERIAL", style = Type.Caption.copy(color = Accent.copy(alpha = 0.8f), letterSpacing = 1.2.sp))
         }
 
         SettingsSection("РАСПОЛОЖЕНИЕ", "Как приложения размещаются на главном экране") {
@@ -64,8 +63,8 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                     AerialSettings.oneRowHome, { AerialSettings.chooseOneRowHome(true) }, Modifier.weight(1f))
                 ChoiceCard("Два ряда", if (!AerialSettings.oneRowHome) "Выбрано" else "Больше места для обоев", Glyph.Bag,
                     !AerialSettings.oneRowHome, { AerialSettings.chooseOneRowHome(false) }, Modifier.weight(1f))
-                ActionCard("Плиток в ряду", "${AerialSettings.homeColumns}", Glyph.Photo, Modifier.weight(1f)) {
-                    AerialSettings.chooseHomeColumns(if (AerialSettings.homeColumns >= 14) 2 else AerialSettings.homeColumns + 1)
+                ActionCard("Иконок в ленте", "${AerialSettings.homeColumns}", Glyph.Photo, Modifier.weight(1f)) {
+                    AerialSettings.chooseHomeColumns(if (AerialSettings.homeColumns >= 8) 3 else AerialSettings.homeColumns + 1)
                 }
             }
         }
@@ -102,7 +101,7 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 }
                 ActionCard("Названия", when (AerialSettings.appNamesMode) {
                     AppNamesMode.Focused -> "Только выбранное"
-                    AppNamesMode.All -> "Все приложения"
+                    AppNamesMode.All -> "Все"
                     AppNamesMode.None -> "Скрыты"
                 }, Glyph.Info, Modifier.weight(1f)) {
                     AerialSettings.chooseAppNamesMode(when (AerialSettings.appNamesMode) {

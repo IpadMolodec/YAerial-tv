@@ -141,9 +141,6 @@ object AerialSettings {
      */
     var oneRowHome by mutableStateOf(false); private set
 
-    /** Show the quick navigation rail on Home. */
-    var showNavigation by mutableStateOf(true); private set
-
 
     /**
      * Apps a row on Home: [HOME_COLUMNS]. Folders follow the same setting.
@@ -270,7 +267,7 @@ object AerialSettings {
     val lite: Boolean get() = effects == Effects.Lite || (effects == Effects.Auto && lowEnd)
     private const val DEFAULT_SCREENSAVER_MINUTES = 5
 
-    val HOME_COLUMNS = 2..14
+    val HOME_COLUMNS = 3..8
     private const val DEFAULT_HOME_COLUMNS = 5
 
     fun init(context: Context) {
@@ -294,7 +291,6 @@ object AerialSettings {
             }
         }
         oneRowHome = prefs.getBoolean("one_row_home", false)
-        showNavigation = prefs.getBoolean("show_navigation", true)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
@@ -365,11 +361,6 @@ object AerialSettings {
 
     private fun hash(pin: String): String =
         MessageDigest.getInstance("SHA-256").digest("aerial:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
-
-    fun chooseShowNavigation(on: Boolean) {
-        showNavigation = on
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_navigation", on) }
-    }
 
     fun chooseOneRowHome(on: Boolean) {
         oneRowHome = on

@@ -618,7 +618,7 @@ fun HomeScreen(
                 if (e.type == KeyEventType.KeyDown &&
                     e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
                     overlay == Overlay.None && moving == null && kidsLock == null &&
-                    AerialSettings.showNavigation && !Restricted.active &&
+                    !Restricted.active &&
                     (
                         focusedIndex == 0 ||
                             (!oneRow && focusedRow == 1 && focusedIndex == splitAt)
@@ -1020,9 +1020,9 @@ fun HomeScreen(
             exit = fadeOut(tween(110, easing = Motion.EaseOut)) +
                 slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 24 },
         ) {
-            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 148.dp else 72.dp)
+            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = 148.dp)
         }
-        if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
+        if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             if (!navigationVisible) {
                 Box(
                     Modifier.align(Alignment.CenterStart)
