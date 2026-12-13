@@ -95,13 +95,15 @@ object MediaResume {
                 .putLong("$id.position", lastPosition[item.key] ?: 0L)
                 .putLong("$id.updated", lastSeenWall[item.key] ?: wallNow)
         }
-        editor.apply()
+        // Batch preference removals into the same commit: one disk write instead of one
+        // asynchronous SharedPreferences apply per expired video tile.
         (previousKeys - currentKeys).forEach { key ->
             File(context.filesDir, "media-resume-${key.hashCode()}.jpg").delete()
             val id = key.hashCode().toString()
-            prefs.edit().remove("$id.package").remove("$id.title")
-                .remove("$id.duration").remove("$id.position").remove("$id.updated").apply()
+            editor.remove("$id.package").remove("$id.title")
+                .remove("$id.duration").remove("$id.position").remove("$id.updated")
         }
+        editor.apply()
     }
 
     /** Safe to call when notification-listener access has not been granted. */
