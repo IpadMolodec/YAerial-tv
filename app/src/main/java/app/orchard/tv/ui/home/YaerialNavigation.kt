@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import app.orchard.tv.R
 import app.orchard.tv.ui.components.Pressable
+import app.orchard.tv.ui.components.liquidGlass
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
 import app.orchard.tv.ui.theme.Type
@@ -239,11 +240,13 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
         }
     }
 
-    Box(modifier.background(Color(0xE90A101B))) {
+    Box(modifier) {
         Column(
             modifier = Modifier.align(Alignment.CenterStart)
                 .padding(start = contentStartInset, end = 150.dp)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .liquidGlass(30.dp)
+                .padding(horizontal = 24.dp, vertical = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -285,8 +288,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
             }
             Row(
                 modifier = Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.075f))
+                    .liquidGlass(20.dp)
                     .padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -351,12 +353,15 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     Box(
                         Modifier.fillMaxSize()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (state.focused) Color(0xFF477FC0) else Color(0xFF315D91)),
+                            .background(if (state.focused) Color(0xFFF5F5F7) else Color.White.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
                             if (downloadId == null) "Скачать APK" else "Загрузка…",
-                            style = Type.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
+                            style = Type.Caption.copy(
+                                color = if (state.focused) Color(0xFF1D1D1F) else Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
                         )
                     }
                 }
@@ -465,8 +470,8 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
         }
         val surface by animateColorAsState(
             targetValue = when {
-                state.focused -> Color(0xFF315D91)
-                selected -> Color(0xFF24466D)
+                state.focused -> Color(0xFFF5F5F7)
+                selected -> Color.White.copy(alpha = 0.18f)
                 else -> Color.White.copy(alpha = 0.075f)
             },
             animationSpec = spring(stiffness = Spring.StiffnessMedium),
@@ -512,12 +517,19 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
             }
             BasicText(
                 app.name,
-                style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
+                style = Type.Headline.copy(
+                    color = if (state.focused) Color(0xFF1D1D1F) else Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                ),
             )
             AnimatedVisibility(visible = state.focused) {
                 BasicText(
                     app.description,
-                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.84f), fontSize = 9.sp),
+                    style = Type.Caption.copy(
+                        color = if (state.focused) Color(0xFF48484A) else Color.White.copy(alpha = 0.84f),
+                        fontSize = 9.sp,
+                    ),
                 )
             }
             if (!state.focused) {
@@ -550,8 +562,8 @@ private fun StoreCategoryCard(
         ) { state ->
             val cardColor by animateColorAsState(
                 targetValue = when {
-                    selected -> Color(0xFF365D91).copy(alpha = 0.72f)
-                    state.focused -> Color.White.copy(alpha = 0.16f)
+                    state.focused -> Color(0xFFF5F5F7)
+                    selected -> Color.White.copy(alpha = 0.20f)
                     else -> Color.White.copy(alpha = 0.09f)
                 },
                 animationSpec = spring(stiffness = Spring.StiffnessMedium),
@@ -564,8 +576,19 @@ private fun StoreCategoryCard(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                BasicText(title, style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold))
-                BasicText(subtitle, style = Type.Caption.copy(color = Color.White.copy(alpha = 0.76f)))
+                BasicText(
+                    title,
+                    style = Type.Headline.copy(
+                        color = if (state.focused) Color(0xFF1D1D1F) else Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+                BasicText(
+                    subtitle,
+                    style = Type.Caption.copy(
+                        color = if (state.focused) Color(0xFF48484A) else Color.White.copy(alpha = 0.76f),
+                    ),
+                )
             }
         }
     }
