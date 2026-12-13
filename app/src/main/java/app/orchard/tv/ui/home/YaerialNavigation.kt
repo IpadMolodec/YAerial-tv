@@ -165,28 +165,63 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
     val downloadManager = remember { context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager }
     val categories = remember {
         listOf(
-            Triple("Видео", "Кино и видеоплееры", "Клиенты видео и проигрыватели для телевизора."),
-            Triple("Медиатека", "Своя коллекция фильмов", "Приложения для домашнего медиасервера и библиотеки."),
-            Triple("Инструменты", "Браузеры и каталоги", "Свободные магазины и полезные инструменты."),
+            Triple("Видео", "Плееры и видеоклиенты", "Клиенты видео и проигрыватели для телевизора."),
+            Triple("Кино и ТВ", "Стриминговые сервисы", "Популярные сервисы фильмов, сериалов и трансляций."),
+            Triple("Медиатека", "Домашняя коллекция", "Серверы, каталоги фильмов и сетевые библиотеки."),
+            Triple("Музыка", "Музыка и радио", "Музыкальные сервисы и интернет-радио."),
+            Triple("Браузеры", "Интернет на большом экране", "Браузеры для телевизора и Android."),
+            Triple("Магазины", "Каталоги и обновления", "Свободные каталоги и обновление приложений."),
+            Triple("Инструменты", "Передача файлов", "Передача файлов между устройствами и полезные утилиты."),
+            Triple("Игры", "Игровые приложения", "Эмуляторы и игровые приложения для Android TV."),
         )
     }
     val catalog = remember {
         listOf(
             listOf(
-                StoreApp("SmartTube", "YouTube-клиент для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk", R.drawable.store_smarttube),
-                StoreApp("VLC", "Универсальный видеоплеер.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk", R.drawable.store_vlc),
-                StoreApp("Just Player", "Лёгкий плеер для локального видео и потоков.", "GitHub · официальный проект", "justplayer-latest", "just-player.apk", 0, "JP", Color(0xFF405A78)),
-                StoreApp("NewPipe", "Открытый видеоклиент. Управление пультом зависит от ТВ.", "GitHub · официальный проект", "newpipe-latest", "newpipe.apk", 0, "NP", Color(0xFFFF7A32)),
+                StoreApp("SmartTube", "YouTube-клиент для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk", R.drawable.store_smarttube, "SmartTube", Color(0xFFDB3434)),
+                StoreApp("VLC", "Универсальный видеоплеер.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk", R.drawable.store_vlc, "VLC", Color(0xFFFF7A22)),
+                StoreApp("Just Player", "Лёгкий плеер для локального видео и потоков.", "GitHub · официальный проект", "justplayer-latest", "just-player.apk", 0, "JUST PLAYER", Color(0xFF405A78)),
+                StoreApp("NewPipe", "Открытый видеоклиент. Управление пультом зависит от ТВ.", "GitHub · официальный проект", "newpipe-latest", "newpipe.apk", 0, "NewPipe", Color(0xFFFF7A32)),
+                StoreApp("Kodi", "Медиаплеер и центр домашней медиатеки.", "Google Play · официальный каталог", "", "", 0, "KODI", Color(0xFF1687D9), "org.xbmc.kodi"),
+                StoreApp("mpv-android", "Минималистичный плеер для видео и сетевых потоков.", "GitHub · официальный проект", "https://github.com/mpv-android/mpv-android/releases/latest", "mpv-android.apk", 0, "mpv", Color(0xFF42A5F5)),
             ),
             listOf(
-                StoreApp("Jellyfin", "Медиатека с собственным сервером.", "GitHub · официальный проект", "jellyfin-latest", "jellyfin.apk", 0, "JF", Color(0xFF6B4EFF)),
+                StoreApp("Netflix", "Фильмы и сериалы. Доступность зависит от региона и устройства.", "Google Play · официальный каталог", "", "", 0, "NETFLIX", Color(0xFFE50914), "com.netflix.ninja"),
+                StoreApp("Disney+", "Фильмы и сериалы Disney, Pixar, Marvel и других студий.", "Google Play · официальный каталог", "", "", 0, "Disney+", Color(0xFF153A73), "com.disney.disneyplus"),
+                StoreApp("Prime Video", "Фильмы, сериалы и оригинальные проекты Amazon.", "Google Play · официальный каталог", "", "", 0, "prime video", Color(0xFF176B9A), "com.amazon.amazonvideo.livingroom"),
+                StoreApp("Crunchyroll", "Аниме и азиатские сериалы.", "Google Play · официальный каталог", "", "", 0, "crunchyroll", Color(0xFFF47521), "com.crunchyroll.crunchyroid"),
+                StoreApp("Twitch", "Прямые трансляции и игровые сообщества.", "Google Play · официальный каталог", "", "", 0, "TWITCH", Color(0xFF9146FF), "tv.twitch.android.app"),
+            ),
+            listOf(
+                StoreApp("Jellyfin", "Медиатека с собственным сервером.", "GitHub · официальный проект", "jellyfin-latest", "jellyfin.apk", 0, "Jellyfin", Color(0xFF6B4EFF)),
                 StoreApp("Nova Video Player", "Плеер фильмов с постерами и каталогизацией.", "GitHub · официальный проект", "nova-latest", "nova.apk", 0, "NOVA", Color(0xFF2475C8)),
+                StoreApp("Plex", "Домашняя медиатека и потоковое воспроизведение.", "Google Play · официальный каталог", "", "", 0, "PLEX", Color(0xFFE5A00D), "com.plexapp.android"),
+                StoreApp("Emby", "Сервер личной медиатеки и клиент для ТВ.", "Google Play · официальный каталог", "", "", 0, "Emby", Color(0xFF52A4D8), "tv.emby.embyatv"),
             ),
             listOf(
-                StoreApp("TV Bro", "Браузер с интерфейсом для телевизора.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk", R.drawable.store_tvbro),
-                StoreApp("F-Droid", "Каталог свободных приложений.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk", R.drawable.store_fdroid),
-                StoreApp("Obtainium", "Обновление приложений напрямую от разработчиков.", "GitHub · официальный проект", "obtainium-latest", "obtainium.apk", 0, "OB", Color(0xFF315D91)),
-                StoreApp("Droid-ify", "Удобный клиент каталога F-Droid.", "GitHub · официальный проект", "droidify-latest", "droid-ify.apk", 0, "D", Color(0xFF319B70)),
+                StoreApp("Spotify", "Музыка, плейлисты и подкасты на телевизоре.", "Google Play · официальный каталог", "", "", 0, "Spotify", Color(0xFF1DB954), "com.spotify.tv.android"),
+                StoreApp("TuneIn Radio", "Радиостанции и аудиотрансляции.", "Google Play · официальный каталог", "", "", 0, "TuneIn", Color(0xFF2457A7), "tunein.player"),
+                StoreApp("RadioDroid", "Открытый каталог интернет-радиостанций.", "Google Play · официальный каталог", "", "", 0, "RADIO", Color(0xFF38A169), "net.programmierecke.radiodroid2"),
+            ),
+            listOf(
+                StoreApp("TV Bro", "Браузер с интерфейсом и управлением для телевизора.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk", R.drawable.store_tvbro, "TV Bro", Color(0xFF2869B2)),
+                StoreApp("Firefox", "Браузер Firefox. На некоторых ТВ удобнее с аэромышью.", "Google Play · официальный каталог", "", "", 0, "FIREFOX", Color(0xFFFF7139), "org.mozilla.firefox"),
+                StoreApp("Chrome", "Браузер Google Chrome. Совместимость зависит от модели ТВ.", "Google Play · официальный каталог", "", "", 0, "CHROME", Color(0xFF4285F4), "com.android.chrome"),
+            ),
+            listOf(
+                StoreApp("F-Droid", "Каталог свободных приложений.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk", R.drawable.store_fdroid, "F-Droid", Color(0xFF398B58)),
+                StoreApp("Obtainium", "Обновление приложений напрямую от разработчиков.", "GitHub · официальный проект", "obtainium-latest", "obtainium.apk", 0, "OBTAINIUM", Color(0xFF315D91)),
+                StoreApp("Droid-ify", "Удобный клиент каталогов F-Droid.", "GitHub · официальный проект", "droidify-latest", "droid-ify.apk", 0, "Droid-ify", Color(0xFF319B70)),
+            ),
+            listOf(
+                StoreApp("LocalSend", "Передача файлов между устройствами по локальной сети.", "GitHub · официальный проект", "localsend-latest", "localsend.apk", 0, "LocalSend", Color(0xFF4B83D1)),
+                StoreApp("KDE Connect", "Связь телевизора с телефоном и другими устройствами.", "Google Play · официальный каталог", "", "", 0, "KDE", Color(0xFF3B8FBD), "org.kde.kdeconnect_tp"),
+                StoreApp("Send Files to TV", "Простая передача файлов между устройствами.", "Google Play · официальный каталог", "", "", 0, "Send Files", Color(0xFF6D5BC6), "com.yablio.sendfilestv"),
+            ),
+            listOf(
+                StoreApp("PPSSPP", "Эмулятор PSP. Игры в комплект не входят.", "Google Play · официальный каталог", "", "", 0, "PPSSPP", Color(0xFF2F6FBB), "org.ppsspp.ppsspp"),
+                StoreApp("Lemuroid", "Эмулятор классических игровых систем.", "Google Play · официальный каталог", "", "", 0, "Lemuroid", Color(0xFF55A66B), "com.swordfish.lemuroid"),
+                StoreApp("RetroArch", "Мультисистемная игровая платформа.", "Google Play · официальный каталог", "", "", 0, "RetroArch", Color(0xFF354C6E), "com.retroarch"),
             ),
         )
     }
@@ -257,16 +292,16 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)),
                 )
             }
-            Row(
-                modifier = Modifier.padding(top = 2.dp),
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().height(108.dp).padding(top = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                categories.forEachIndexed { index, category ->
+                itemsIndexed(categories, key = { index, category -> "store-category:$index:" + category.first }) { index, category ->
                     StoreCategoryCard(
                         title = category.first,
                         subtitle = category.second,
                         selected = selectedCategory == index,
-                        delayMillis = index * 55,
+                        delayMillis = index * 35,
                         onClick = {
                             selectedCategory = index
                             selectedAppIndex = 0
@@ -275,7 +310,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 }
             }
             LazyRow(
-                modifier = Modifier.fillMaxWidth().height(174.dp),
+                modifier = Modifier.fillMaxWidth().height(188.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 itemsIndexed(apps, key = { _, app -> app.name }) { index, app ->
@@ -318,6 +353,19 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     onClick = {
                         if (downloadId == null) {
                             val appToDownload = selectedApp
+                            val playStoreId = appToDownload.playStoreId
+                            if (playStoreId != null) {
+                                val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$playStoreId"))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                runCatching { context.startActivity(marketIntent) }.onFailure {
+                                    runCatching {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$playStoreId"))
+                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        )
+                                    }
+                                }
+                            } else {
                             downloadAppName = appToDownload.name
                             downloadProgress = 0
                             downloadStatus = "Подготовка загрузки…"
@@ -344,11 +392,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                                     downloadStatus = "Не удалось начать загрузку: ${it.message ?: "ошибка сети"}"
                                 }
                             }
+                            }
                         }
                     },
                     enabled = downloadId == null,
                     focusedScale = 1.04f,
-                    label = if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
+                    label = if (selectedApp.playStoreId != null) "Открыть в Google Play: ${selectedApp.name}" else if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
                     modifier = Modifier.width(190.dp).height(58.dp),
                 ) { state ->
                     Box(
@@ -358,7 +407,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            if (downloadId == null) "Скачать APK" else "Загрузка…",
+                            if (selectedApp.playStoreId != null) "Открыть Google Play" else if (downloadId == null) "Скачать APK" else "Загрузка…",
                             style = Type.Caption.copy(
                                 color = if (state.focused && AerialSettings.liquidGlassEnabled) Color(0xFF1D1D1F) else Color.White,
                                 fontWeight = FontWeight.SemiBold,
@@ -376,6 +425,12 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
 }
 
 private fun resolveStoreDownloadUrl(url: String): String {
+    if (url == "localsend-latest") {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
+            ?: error("Архитектура телевизора не поддерживается")
+        val suffix = if (abi == "arm64-v8a") "android-arm64v8.apk" else "android-arm32v7.apk"
+        return githubLatestAsset("localsend/localsend") { it.endsWith(suffix) }
+    }
     if (url == "jellyfin-latest") {
         return githubLatestAsset("jellyfin/jellyfin-androidtv") { it.endsWith("-release.apk") }
     }
@@ -456,6 +511,7 @@ private data class StoreApp(
     val iconRes: Int,
     val logoText: String = "",
     val logoColor: Color = Color(0xFF315D91),
+    val playStoreId: String? = null,
 )
 
 @Composable
@@ -464,7 +520,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
         onClick = onClick,
         focusedScale = 1.045f,
         label = "${app.name}. ${app.description} Выбрать приложение",
-        modifier = Modifier.width(164.dp).height(164.dp),
+        modifier = Modifier.width(174.dp).height(174.dp),
     ) { state ->
         LaunchedEffect(state.focused) {
             if (state.focused) onFocus()
@@ -489,7 +545,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
         ) {
             // Wide, app-specific artwork gives every listing a proper TV-style cover.
             Box(
-                Modifier.fillMaxWidth().height(78.dp)
+                Modifier.fillMaxWidth().height(88.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(
                         Brush.linearGradient(
@@ -500,11 +556,11 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                 contentAlignment = Alignment.Center,
             ) {
                 BasicText(
-                    app.logoText.ifBlank { app.name.take(2).uppercase() },
+                    app.logoText.ifBlank { app.name },
                     style = Type.Title.copy(
                         color = Color.White.copy(alpha = if (app.iconRes != 0) 0.24f else 0.94f),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
+                        fontSize = if (app.logoText.length > 8) 19.sp else 26.sp,
                     ),
                 )
                 if (app.iconRes != 0) {
