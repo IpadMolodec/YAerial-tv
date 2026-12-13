@@ -204,6 +204,7 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        MediaResume.restore(app)
         AppCatalog.renameFolder = ::renameFolder
         AppCatalog.pinSource = ::pinSourceById
         AppCatalog.layout = layoutOps
