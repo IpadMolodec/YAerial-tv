@@ -197,6 +197,8 @@ fun WallpaperSheet(
             // Settings sit in tvOS-style grouped rows; each group's note follows the focused row.
             Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(scroll).latestBringIntoView(scroll)) {
                 BasicText(stringResource(R.string.wp_title), style = Type.LargeTitle)
+                BasicText(stringResource(R.string.st_preview_hint), style = Type.Callout.copy(color = Palette.SecondaryLabel))
+                PersonalizationPreview()
                 Spacer(Modifier.height(16.dp))
                 SectionTitle(R.string.wp_wallpaper)
                 WallpaperRows(takeFocus && focusTarget == WallpaperFocus.Default)
@@ -631,6 +633,46 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, onFocu
                 style = Type.Caption.copy(color = if (state.focused) Palette.Label else Palette.SecondaryLabel),
             )
         }
+    }
+}
+
+
+@Composable
+private fun PersonalizationPreview() {
+    val tileColors = listOf(
+        Color(0xFF526D91), Color(0xFF4F806F), Color(0xFF8A668D),
+        Color(0xFF9A7652), Color(0xFF536F83),
+    )
+    Column(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color(0xFF172536))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                BasicText("10:28", style = Type.LargeTitle.copy(color = Color.White))
+                BasicText("Понедельник · 13 декабря", style = Type.Caption.copy(color = Color.White.copy(alpha = 0.72f)))
+            }
+            BasicText("☀  −8°", style = Type.Callout.copy(color = Color.White.copy(alpha = 0.9f)))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            tileColors.forEachIndexed { index, color ->
+                Box(
+                    Modifier.weight(1f).height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(color),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        listOf("▶", "♪", "▦", "◉", "＋")[index],
+                        style = Type.Title.copy(color = Color.White),
+                    )
+                }
+            }
+        }
+        BasicText("YouTube     Музыка     Фото     Кино     Приложения", style = Type.Caption.copy(color = Color.White.copy(alpha = 0.76f)))
     }
 }
 

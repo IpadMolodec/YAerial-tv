@@ -75,6 +75,7 @@
     <string name="cc_brightness_in_settings">Picture Settings</string>
     <string name="cc_personalize">Personalize</string>
     <string name="wp_title">Personalize</string>
+    <string name="st_preview_hint">A live-style preview of your Home layout. Changes below are applied immediately.</string>
     <string name="wp_wallpaper">Wallpaper</string>
     <string name="wp_weather">Weather</string>
     <string name="wp_weather_none">No weather yet. It loads once the TV is online.</string>

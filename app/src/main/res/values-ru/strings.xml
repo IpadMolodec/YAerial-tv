@@ -67,6 +67,7 @@
     <string name="cc_brightness_in_settings">Настройки изображения</string>
     <string name="cc_personalize">Персонализация</string>
     <string name="wp_title">Персонализация</string>
+    <string name="st_preview_hint">Пример главного экрана в стиле лаунчера. Изменения настроек применяются сразу.</string>
     <string name="wp_wallpaper">Обои</string>
     <string name="wp_weather">Погода</string>
     <string name="wp_weather_none">Погоды пока нет. Она загрузится, когда телевизор подключится к сети.</string>
