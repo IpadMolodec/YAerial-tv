@@ -71,7 +71,7 @@ internal fun YaerialNavigationRail(
     homeFocusRequester: FocusRequester? = null,
 ) {
     Column(
-        modifier = modifier.width(78.dp).fillMaxHeight(0.64f),
+        modifier = modifier.width(116.dp).fillMaxHeight(0.64f),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

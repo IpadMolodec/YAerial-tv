@@ -282,7 +282,6 @@ private fun MainPage(
     val showsBrightness = remember { OutputDevice.showsBrightness() && !SystemProbe.hidesBrightness(context) }
     PollBrightness(vm, notches != null, poll)
     val first = remember { FocusRequester() }
-    val personalizeFocus = remember { FocusRequester() }
     val networkFocus = remember { FocusRequester() }
     val settingsFocus = remember { FocusRequester() }
     // The buttons share one row above a panel-wide slider, so focus searching up from it has three
@@ -303,8 +302,7 @@ private fun MainPage(
         if (!takeFocus) return@LaunchedEffect
         withFrameNanos { }
         runCatching {
-            if (focus == ControlCenterFocus.Personalize) personalizeFocus.requestFocus()
-            else first.requestFocus()
+            first.requestFocus()
         }
     }
 
@@ -385,13 +383,6 @@ private fun MainPage(
                 onClick = { Restricted.start(); vm.overlay = Overlay.None },
             )
         }
-        // How Home looks (wallpaper, screensaver, focus style, hidden apps, weather) lives in one place.
-        MenuRow(
-            Glyph.Photo,
-            stringResource(R.string.cc_personalize),
-            focusRequester = personalizeFocus,
-            onClick = { vm.overlay = Overlay.Wallpaper() },
-        )
         // What the TV opens when switched on: easy to forget, and puzzling when it happens.
         vm.bootTargetLabel()?.let { name ->
             MenuRow(

@@ -992,14 +992,7 @@ fun HomeScreen(
             exit = fadeOut(tween(110, easing = Motion.EaseOut)) +
                 slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 24 },
         ) {
-            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 112.dp else 72.dp)
-        }
-        AnimatedVisibility(
-            visible = yaerialPage == 2 && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active,
-            enter = fadeIn(tween(180, easing = Motion.EaseOut)) + slideInVertically(tween(220, easing = Motion.EaseOut)) { it / 22 },
-            exit = fadeOut(tween(120, easing = Motion.EaseOut)) + slideOutVertically(tween(150, easing = Motion.EaseOut)) { it / 26 },
-        ) {
-            YaerialSettingsPage(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 112.dp else 72.dp)
+            YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 148.dp else 72.dp)
         }
         if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             if (!navigationVisible) {
@@ -1072,11 +1065,16 @@ fun HomeScreen(
                             selected = yaerialPage,
                             homeFocusRequester = navigationHomeRequester,
                             onSelect = { page ->
-                                if (page == 3) {
-                                    yaerialPage = 0
-                                    vm.overlay = Overlay.Wallpaper()
-                                } else {
-                                    yaerialPage = page
+                                when (page) {
+                                    2 -> {
+                                        yaerialPage = 2
+                                        vm.overlay = Overlay.Wallpaper()
+                                    }
+                                    3 -> {
+                                        yaerialPage = 0
+                                        vm.overlay = Overlay.Wallpaper()
+                                    }
+                                    else -> yaerialPage = page
                                 }
                                 navigationVisible = false
                             },
@@ -1322,7 +1320,7 @@ fun HomeScreen(
             focusTarget = (overlay as? Overlay.Wallpaper)?.focus ?: WallpaperFocus.Default,
             onSettled = { sheetIn = it },
             warm = sheetWarm,
-            onDismiss = { vm.overlay = Overlay.ControlCenter(CcPage.Main, focus = ControlCenterFocus.Personalize) },
+            onDismiss = { if (yaerialPage == 2) { yaerialPage = 0; vm.overlay = Overlay.None } else vm.overlay = Overlay.ControlCenter(CcPage.Main) },
             hiddenCount = vm.hiddenApps.size,
             onHiddenApps = { vm.whenUnlocked { vm.overlay = Overlay.HiddenApps } },
             // Locking needs nothing; unlocking, the PIN where one is set.

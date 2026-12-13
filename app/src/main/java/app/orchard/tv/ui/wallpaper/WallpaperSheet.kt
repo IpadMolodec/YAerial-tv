@@ -267,6 +267,13 @@ fun WallpaperSheet(
                         listOf(false to R.string.st_names_focused, true to R.string.st_names_all),
                         AerialSettings.showAllNames, AerialSettings::chooseShowAllNames,
                     )
+                    SettingRow(R.string.st_infinite_home_row, stringResource(R.string.st_infinite_home_row_hint), note) {
+                        ActionChip(
+                            if (AerialSettings.infiniteHomeRow) stringResource(R.string.st_on) else stringResource(R.string.st_off),
+                            Glyph.ChevronRight,
+                            onClick = { AerialSettings.chooseInfiniteHomeRow(!AerialSettings.infiniteHomeRow) },
+                        )
+                    }
                     // Apps taken off Home are kept with the rest of how Home looks.
                     SettingRow(R.string.st_hidden_apps, stringResource(R.string.st_hidden_apps_hint), note) {
                         ActionChip(
