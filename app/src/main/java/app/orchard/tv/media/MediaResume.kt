@@ -13,6 +13,7 @@ import android.media.session.PlaybackState
 import android.os.SystemClock
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.Executors
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -37,6 +38,15 @@ object MediaResume {
     private const val VIDEO_WIDTH = "android.media.metadata.VIDEO_WIDTH"
     private const val VIDEO_HEIGHT = "android.media.metadata.VIDEO_HEIGHT"
     private const val KEEP_MS = 12L * 60L * 60L * 1000L
+    private val diskWriter = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "MediaResume-Disk").apply { isDaemon = true }
+    }
+    // SmartTube releases have used more than one application id. A MediaSession from these
+    // players is video playback even when the player omits Android's optional MEDIA_TYPE field.
+    private val videoPlayerPackages = setOf(
+        "com.teamsmart.videomanager.tv",
+        "com.liskovsoft.smarttubetv.beta",
+    )
 
     private const val PREFS = "media_resume"
     private var restored = false
@@ -75,7 +85,12 @@ object MediaResume {
         items = restoredItems
     }
 
-    private fun persist(context: Context, current: List<MediaResumeItem>) {
+    private fun persist(
+        context: Context,
+        current: List<MediaResumeItem>,
+        positions: Map<String, Long>,
+        seenWall: Map<String, Long>,
+    ) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val previousKeys = prefs.getStringSet("keys", emptySet()).orEmpty().toSet()
         val currentKeys = current.mapTo(LinkedHashSet()) { it.key }
@@ -92,8 +107,8 @@ object MediaResume {
             editor.putString("$id.package", item.packageName)
                 .putString("$id.title", item.title)
                 .putLong("$id.duration", item.durationMs)
-                .putLong("$id.position", lastPosition[item.key] ?: 0L)
-                .putLong("$id.updated", lastSeenWall[item.key] ?: wallNow)
+                 .putLong("$id.position", positions[item.key] ?: 0L)
+                .putLong("$id.updated", seenWall[item.key] ?: wallNow)
         }
         // Batch preference removals into the same commit: one disk write instead of one
         // asynchronous SharedPreferences apply per expired video tile.
@@ -122,11 +137,11 @@ object MediaResume {
             val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)
                 ?.takeIf { it.isNotBlank() } ?: metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
                 ?.takeIf { it.isNotBlank() } ?: continue
-            val isVideo = metadata.getString(VIDEO_TYPE).equals("video", ignoreCase = true) ||
-                metadata.getLong(VIDEO_WIDTH) > 0L || metadata.getLong(VIDEO_HEIGHT) > 0L
-            if (!isVideo) continue
-
             val packageName = controller.packageName ?: continue
+            val isVideo = metadata.getString(VIDEO_TYPE).equals("video", ignoreCase = true) ||
+                metadata.getLong(VIDEO_WIDTH) > 0L || metadata.getLong(VIDEO_HEIGHT) > 0L ||
+                packageName in videoPlayerPackages
+            if (!isVideo) continue
             val mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)?.takeIf { it.isNotBlank() } ?: title
             val key = "media:$packageName:$mediaId"
             val duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
@@ -198,7 +213,13 @@ object MediaResume {
         // updates stay in the small in-memory checkpoint and do not rearrange/rebuild the ribbon.
         if (snapshotChanged) items = nextItems
         if (snapshotChanged || now - lastPersistAt >= POSITION_PERSIST_INTERVAL_MS) {
-            persist(context, nextItems)
+            // refresh() runs on the notification listener's main thread. JPEG compression and
+            // preference/file writes must not block that looper, especially on slower TV hardware.
+            val positionSnapshot = lastPosition.toMap()
+            val seenWallSnapshot = lastSeenWall.toMap()
+            diskWriter.execute {
+                runCatching { persist(context.applicationContext, nextItems, positionSnapshot, seenWallSnapshot) }
+            }
             lastPersistAt = now
         }
     }
