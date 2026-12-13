@@ -55,10 +55,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Rect
 import app.orchard.tv.ui.components.frozenDisplay
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -323,6 +325,13 @@ fun HomeScreen(
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var yaerialPage by remember { mutableStateOf(0) }
     var navigationVisible by remember { mutableStateOf(false) }
+    var navigationHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(navigationVisible, navigationHasFocus) {
+        if (navigationVisible && !navigationHasFocus) {
+            delay(140)
+            if (!navigationHasFocus) navigationVisible = false
+        }
+    }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -996,6 +1005,7 @@ fun HomeScreen(
             ) {
                 Box(
                     Modifier.fillMaxSize()
+                        .onFocusChanged { navigationHasFocus = it.hasFocus }
                         .pointerInput(navigationVisible) {
                             var dragDistance = 0f
                             detectHorizontalDragGestures(
@@ -1012,8 +1022,18 @@ fun HomeScreen(
                         },
                 ) {
                     Box(
-                        Modifier.fillMaxSize()
-                            .background(Color.Black.copy(alpha = 0.46f))
+                        Modifier.align(Alignment.CenterStart)
+                            .fillMaxWidth(0.25f)
+                            .fillMaxHeight()
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors = listOf(
+                                        Color.Black.copy(alpha = 0.88f),
+                                        Color.Black.copy(alpha = 0.58f),
+                                        Color.Transparent,
+                                    )
+                                )
+                            )
                     )
                     Box(
                         Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
