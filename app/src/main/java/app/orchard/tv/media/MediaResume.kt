@@ -64,7 +64,8 @@ object MediaResume {
             val position = state?.position ?: 0L
             val completed = duration > 0L &&
                 position >= (duration - 5_000L).coerceAtLeast(0L) &&
-                state?.state in setOf(PlaybackState.STATE_STOPPED, PlaybackState.STATE_NONE)
+                state != null &&
+                (state.state == PlaybackState.STATE_STOPPED || state.state == PlaybackState.STATE_NONE)
             if (completed) {
                 lastSeen.remove(key)
                 controllers.remove(key)
