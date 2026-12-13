@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.AppTileShape
+import app.orchard.tv.settings.AppNamesMode
 import app.orchard.tv.settings.Effects
 import app.orchard.tv.settings.FocusStyle
 import app.orchard.tv.ui.components.Pressable
@@ -56,8 +57,17 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 { AerialSettings.chooseHomeColumns(if (AerialSettings.homeColumns >= 14) 2 else AerialSettings.homeColumns + 1) })
             SettingsAction("Стеклянная подложка", if (AerialSettings.homePlate) "Включена" else "Выключена", Glyph.Photo,
                 { AerialSettings.chooseHomePlate(!AerialSettings.homePlate) })
-            SettingsAction("Все названия", if (AerialSettings.showAllNames) "Показаны" else "Только выбранное", Glyph.Info,
-                { AerialSettings.chooseShowAllNames(!AerialSettings.showAllNames) })
+            SettingsAction("Названия приложений", when (AerialSettings.appNamesMode) {
+                AppNamesMode.Focused -> "Выбранное приложение"
+                AppNamesMode.All -> "Все приложения"
+                AppNamesMode.None -> "Никакие приложения"
+            }, Glyph.Info, {
+                AerialSettings.chooseAppNamesMode(when (AerialSettings.appNamesMode) {
+                    AppNamesMode.Focused -> AppNamesMode.All
+                    AppNamesMode.All -> AppNamesMode.None
+                    AppNamesMode.None -> AppNamesMode.Focused
+                })
+            })
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsAction("Бесконечная лента", if (AerialSettings.infiniteHomeRow) "Включена" else "Выключена", Glyph.Bag,

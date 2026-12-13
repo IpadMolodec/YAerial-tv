@@ -986,7 +986,7 @@ fun HomeScreen(
                                     .diagLayer("tiles")
                                     .offset { IntOffset(0, (saverFade() * 18.dp.toPx()).roundToInt()) },
                                 rowEnd = false,
-                                showName = true,
+                                showName = AerialSettings.showAppNames,
                                 nameOnPlate = plate != null,
                             )
                     }

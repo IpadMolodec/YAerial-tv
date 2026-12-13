@@ -77,6 +77,7 @@ import app.orchard.tv.system.HomeStatus
 import app.orchard.tv.guard.HomeGuardService
 import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.AppTileShape
+import app.orchard.tv.settings.AppNamesMode
 import app.orchard.tv.settings.ClockHours
 import app.orchard.tv.settings.Restricted
 import app.orchard.tv.settings.RestrictedKind
@@ -267,8 +268,12 @@ fun WallpaperSheet(
                     )
                     Choices(
                         R.string.st_names, stringResource(R.string.st_names_hint), note,
-                        listOf(false to R.string.st_names_focused, true to R.string.st_names_all),
-                        AerialSettings.showAllNames, AerialSettings::chooseShowAllNames,
+                        listOf(
+                            AppNamesMode.Focused to R.string.st_names_focused,
+                            AppNamesMode.All to R.string.st_names_all,
+                            AppNamesMode.None to "Никакие приложения",
+                        ),
+                        AerialSettings.appNamesMode, AerialSettings::chooseAppNamesMode,
                     )
                     SettingRow(R.string.st_infinite_home_row, stringResource(R.string.st_infinite_home_row_hint), note) {
                         ActionChip(
