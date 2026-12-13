@@ -295,9 +295,14 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             // The inputs are probed while the apps load: one after the other, a cold start waited
             // for both in turn (0.1-0.8 s more on the TVs in issues #452, #454, #537).
             val probing = async(Dispatchers.Default) {
-                runCatching { SystemProbe.sources(ctx) }
-                    .onFailure { DiagLog.i("TV input probe failed (${it.javaClass.simpleName}): ${it.message.orEmpty()}") }
-                    .getOrDefault(emptyList())
+                try {
+                    SystemProbe.sources(ctx)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    DiagLog.i("TV input probe failed (${error.javaClass.simpleName}): ${error.message.orEmpty()}")
+                    emptyList()
+                }
             }
             // A cold start reads only the first rows' tiles whole; the rest follow just after.
             val first: ((Set<String>) -> Set<String>)? = if (loaded) null else { installed -> store.leading(LEADING_TILES, installed) }
