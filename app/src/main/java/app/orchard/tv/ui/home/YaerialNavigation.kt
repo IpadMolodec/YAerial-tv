@@ -52,7 +52,7 @@ internal fun YaerialNavigationRail(
     homeFocusRequester: FocusRequester? = null,
 ) {
     Column(
-        modifier = modifier.width(78.dp).fillMaxHeight(0.48f),
+        modifier = modifier.width(78.dp).fillMaxHeight(0.64f),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -74,6 +74,12 @@ internal fun YaerialNavigationRail(
             glyph = Glyph.Gear,
             selected = selected == 2,
             onClick = { onSelect(2) },
+        )
+        YaerialNavigationItem(
+            label = "Обои",
+            glyph = Glyph.Photo,
+            selected = selected == 3,
+            onClick = { onSelect(3) },
         )
     }
 }
