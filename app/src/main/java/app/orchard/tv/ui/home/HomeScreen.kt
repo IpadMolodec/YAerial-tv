@@ -18,11 +18,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -316,6 +319,7 @@ fun HomeScreen(
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var yaerialPage by remember { mutableStateOf(0) }
+    var navigationVisible by remember { mutableStateOf(false) }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -546,7 +550,11 @@ fun HomeScreen(
                 ) {
                     focusedKey = null
                     pillFocused = false
-                    runCatching { navigationHomeRequester.requestFocus() }
+                    navigationVisible = true
+                    scope.launch {
+                        withFrameNanos { }
+                        runCatching { navigationHomeRequester.requestFocus() }
+                    }
                     return@onPreviewKeyEvent true
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
@@ -605,7 +613,7 @@ fun HomeScreen(
         val hasPlate = AerialSettings.homePlate
         val largeClock = AerialSettings.largeClock
         val clockRightNow = AerialSettings.clockRight
-        val navigationInset = if (AerialSettings.showNavigation) 92.dp else 0.dp
+        val navigationInset = 0.dp
         val contentWidth = (maxWidth - 104.dp - navigationInset).coerceAtLeast(600.dp)
         val metrics = remember(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset) {
             GridMetrics(contentWidth, maxHeight, columns, oneRow, plateNames, peek, hasPlate, largeClock, clockRightNow, appShape, navigationInset)
@@ -954,19 +962,47 @@ fun HomeScreen(
             YaerialSettingsPage(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 112.dp else 72.dp)
         }
         if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
-            YaerialNavigationRail(
-                selected = yaerialPage,
-                homeFocusRequester = navigationHomeRequester,
-                onSelect = { page ->
-                    if (page == 3) {
-                        yaerialPage = 0
-                        vm.overlay = Overlay.Wallpaper()
-                    } else {
-                        yaerialPage = page
-                    }
-                },
+            if (!navigationVisible) {
+                Box(
+                    Modifier.align(Alignment.CenterStart)
+                        .width(28.dp)
+                        .fillMaxHeight()
+                        .pointerInput(navigationVisible) {
+                            var dragDistance = 0f
+                            detectHorizontalDragGestures(
+                                onHorizontalDrag = { change, amount ->
+                                    dragDistance += amount
+                                    if (dragDistance > 42.dp.toPx()) {
+                                        navigationVisible = true
+                                        change.consume()
+                                    }
+                                },
+                                onDragEnd = { dragDistance = 0f },
+                                onDragCancel = { dragDistance = 0f },
+                            )
+                        },
+                )
+            }
+            AnimatedVisibility(
+                visible = navigationVisible,
+                enter = slideInHorizontally(tween(240, easing = Motion.EaseOut)) { -it } + fadeIn(tween(180)),
+                exit = slideOutHorizontally(tween(190, easing = Motion.EaseOut)) { -it } + fadeOut(tween(140)),
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp),
-            )
+            ) {
+                YaerialNavigationRail(
+                    selected = yaerialPage,
+                    homeFocusRequester = navigationHomeRequester,
+                    onSelect = { page ->
+                        if (page == 3) {
+                            yaerialPage = 0
+                            vm.overlay = Overlay.Wallpaper()
+                        } else {
+                            yaerialPage = page
+                        }
+                        navigationVisible = false
+                    },
+                )
+            }
         }
         PanelBackdrop(Wallpapers.frosted.takeIf { Wallpapers.backdrop != null }, { backdropFrost }, { backdropVeil })
 
