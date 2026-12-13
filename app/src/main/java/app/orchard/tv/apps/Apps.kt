@@ -8,6 +8,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.util.Log
 import app.orchard.tv.R
+import app.orchard.tv.media.MediaResumeItem
 import app.orchard.tv.guard.HomeGuardService
 import app.orchard.tv.system.CoocaaHome
 import app.orchard.tv.system.TvSource
@@ -48,8 +49,10 @@ data class AppEntry(
     val folder: Folder? = null,
     /** Set for a place inside a firmware app (AppCatalog.shortcuts); [packageName] is then its key. */
     val shortcut: Intent? = null,
+    /** A video surfaced by an Android MediaSession, not an installed app tile. */
+    val mediaResume: MediaResumeItem? = null,
 ) {
-    val key: String get() = packageName
+    val key: String get() = mediaResume?.key ?: packageName
 
     fun launchIntent(): Intent {
         val carried = source?.let { Intent(it.intent) } ?: shortcut?.let { Intent(it) }
