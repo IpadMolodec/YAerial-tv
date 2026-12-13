@@ -544,8 +544,8 @@ fun AppTile(
                 Modifier
                     // The Canvas is larger than the tile but offset back over it. Its centre
                     // stays exactly on the tile, while the frame can draw beyond all four edges.
+                    .align(Alignment.Center)
                     .size(width + RingBleed * 2, height + RingBleed * 2)
-                    .offset(x = -RingBleed, y = -RingBleed)
                     .graphicsLayer {
                         val tileW = size.width - 2f * RingBleed.toPx()
                         val tileH = size.height - 2f * RingBleed.toPx()
