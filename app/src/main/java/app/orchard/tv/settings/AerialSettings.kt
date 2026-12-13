@@ -18,7 +18,7 @@ enum class AppTileShape(val key: String) {
     Rectangular("rectangular"), Square("square"), Circle("circle");
 
     companion object {
-        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Square
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Rectangular
     }
 }
 
@@ -134,7 +134,7 @@ object AerialSettings {
     private var chosenColumns by mutableIntStateOf(DEFAULT_HOME_COLUMNS)
 
     /** Shape of app tiles on Home. Square tiles are the default Yaerial layout. */
-    private var chosenAppShape by mutableStateOf(AppTileShape.Square)
+    private var chosenAppShape by mutableStateOf(AppTileShape.Rectangular)
     val appShape: AppTileShape get() = chosenAppShape
 
     /** The number chosen; [Restricted.COLUMNS] in Kids and Elders mode, for bigger tiles from the sofa. */

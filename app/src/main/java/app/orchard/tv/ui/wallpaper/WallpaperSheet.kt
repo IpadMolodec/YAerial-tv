@@ -249,6 +249,7 @@ fun WallpaperSheet(
                         R.string.st_columns, stringResource(R.string.st_columns_hint), note,
                         AerialSettings.HOME_COLUMNS.map { it to it.toString() },
                         AerialSettings.homeColumns, AerialSettings::chooseHomeColumns,
+                        itemsPerRow = 7,
                     )
                     Choices(
                         R.string.st_app_shape, stringResource(R.string.st_app_shape_hint), note,
@@ -763,19 +764,25 @@ private fun <T> Choices(
     choose: (T) -> Unit,
     first: Boolean = false,
     hintOf: (@Composable (T) -> String?)? = null,
+    itemsPerRow: Int? = null,
 ) {
     var focusedValue by remember { mutableStateOf<T?>(null) }
     val rowHint = if (hintOf != null) hintOf(focusedValue ?: current) else hint
     SettingRow(label, rowHint, note, first) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            options.forEachIndexed { index, (value, text) ->
-                Chip(
-                    if (text is Int) stringResource(text) else text.toString(),
-                    on = current == value,
-                    onFocused = if (hintOf != null) ({ focusedValue = value }) else null,
-                    rowStart = index == 0,
-                    rowEnd = index == options.lastIndex,
-                ) { choose(value) }
+        val groups = if (itemsPerRow != null && itemsPerRow > 0) options.chunked(itemsPerRow) else listOf(options)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            groups.forEach { group ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    group.forEachIndexed { index, (value, text) ->
+                        Chip(
+                            if (text is Int) stringResource(text) else text.toString(),
+                            on = current == value,
+                            onFocused = if (hintOf != null) ({ focusedValue = value }) else null,
+                            rowStart = index == 0,
+                            rowEnd = index == group.lastIndex,
+                        ) { choose(value) }
+                    }
+                }
             }
         }
     }
