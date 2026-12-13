@@ -1,6 +1,7 @@
 package app.orchard.tv.guard
 
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -10,6 +11,7 @@ import android.os.Looper
 import android.service.notification.NotificationListenerService
 import android.util.Log
 import app.orchard.tv.system.DiagLog
+import app.orchard.tv.media.MediaResume
 import java.io.FileDescriptor
 import java.io.PrintWriter
 
@@ -31,6 +33,16 @@ class RevivalListener : NotificationListenerService() {
     private var watchingUnlock = false
     private var outcome = "not started"
     private val check = Runnable { checkGuard() }
+    // Read only explicitly video-typed MediaSessions; no notification content is inspected.
+    private val mediaRefresh = object : Runnable {
+        override fun run() {
+            if (destroyed) return
+            runCatching {
+                MediaResume.refresh(this@RevivalListener, ComponentName(this@RevivalListener, RevivalListener::class.java))
+            }.onFailure { trace("media session refresh failed: ${it.javaClass.simpleName}") }
+            handler.postDelayed(this, MEDIA_REFRESH_MS)
+        }
+    }
     private val unlocked = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             startRecovery("user unlocked")
@@ -58,6 +70,8 @@ class RevivalListener : NotificationListenerService() {
         // The line docs/HANDOFF.md and the issues look for after a kill (logcat -s AerialGuard).
         Log.i("AerialGuard", "revived by the notification listener binding")
         trace("notification listener connected")
+        handler.removeCallbacks(mediaRefresh)
+        handler.post(mediaRefresh)
         // Keep the quick path on wake. The delayed checks also cover a binding that did not
         // arrive after this write; none of the paths may touch credential storage while locked.
         if (GuardSetup.isUserUnlocked(this)) {
@@ -144,6 +158,7 @@ class RevivalListener : NotificationListenerService() {
         destroyed = true
         recovering = false
         handler.removeCallbacks(check)
+        handler.removeCallbacks(mediaRefresh)
         if (watchingUnlock) runCatching { unregisterReceiver(unlocked) }
         watchingUnlock = false
         super.onDestroy()
@@ -152,5 +167,6 @@ class RevivalListener : NotificationListenerService() {
     private companion object {
         val RETRY_DELAYS_MS = longArrayOf(5_000, 5_000, 10_000, 15_000, 30_000, 60_000)
         const val FINAL_CHECK_DELAY_MS = 5_000L
+        const val MEDIA_REFRESH_MS = 5_000L
     }
 }
