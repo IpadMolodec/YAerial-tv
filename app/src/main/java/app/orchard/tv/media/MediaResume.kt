@@ -171,6 +171,7 @@ object MediaResume {
                 found[item.key] = item
             } else {
                 lastSeen.remove(item.key)
+                lastSeenWall.remove(item.key)
                 lastPosition.remove(item.key)
                 controllers.remove(item.key)
             }
