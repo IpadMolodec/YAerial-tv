@@ -251,15 +251,15 @@ fun AppTile(
         if (reduced) return
         scope.launch {
             push.animateTo(Offset(dx * 14f, dy * 14f), tween(90, easing = Motion.EaseOut))
-            push.animateTo(Offset.Zero, spring(dampingRatio = 0.65f, stiffness = 520f))
+            push.animateTo(Offset.Zero, spring(dampingRatio = 1f, stiffness = 520f))
         }
         scope.launch {
             leanY.animateTo(dx * 5f, tween(90, easing = Motion.EaseOut))
-            leanY.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 420f))
+            leanY.animateTo(0f, spring(dampingRatio = 1f, stiffness = 420f))
         }
         scope.launch {
             leanX.animateTo(-dy * 5f, tween(90, easing = Motion.EaseOut))
-            leanX.animateTo(0f, spring(dampingRatio = 0.65f, stiffness = 420f))
+            leanX.animateTo(0f, spring(dampingRatio = 1f, stiffness = 420f))
         }
     }
 

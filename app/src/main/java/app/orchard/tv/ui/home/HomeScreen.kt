@@ -606,7 +606,10 @@ fun HomeScreen(
                     e.nativeKeyEvent.keyCode == NativeKeyEvent.KEYCODE_DPAD_LEFT &&
                     overlay == Overlay.None && moving == null && kidsLock == null &&
                     AerialSettings.showNavigation && !Restricted.active &&
-                    !infiniteHomeRow && focusedIndex == 0
+                    (
+                        (!infiniteHomeRow && focusedIndex == 0) ||
+                            (infiniteHomeRow && focusedRibbonIndex == ribbonState.firstVisibleItemIndex)
+                        )
                 ) {
                     focusedKey = null
                     pillFocused = false
