@@ -979,7 +979,8 @@ fun HomeScreen(
                                                     focusAfterOverlay = app.key; indexAfterOverlay = index
                                                     vm.overlay = Overlay.Folder(folder.id)
                                                 }
-                                            } else if (mover == app.key) vm.endMove()
+                                            } else if (app.mediaResume != null) Unit // Resume tiles are not part of the saved app layout.
+                                            else if (mover == app.key) vm.endMove()
                                             else {
                                                 vm.moveBy(index - apps.indexOfFirst { it.key == mover })
                                                 focusApp(apps.indexOfFirst { it.key == mover })
