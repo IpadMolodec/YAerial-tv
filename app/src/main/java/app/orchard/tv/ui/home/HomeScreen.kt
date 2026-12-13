@@ -953,21 +953,6 @@ fun HomeScreen(
         ) {
             YaerialSettingsPage(Modifier.fillMaxSize(), contentStartInset = if (AerialSettings.showNavigation) 112.dp else 72.dp)
         }
-        if (AerialSettings.homeWidgets && yaerialPage == 0 && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active && oneRow && !inGrid) {
-            YaerialHomeWidgets(
-                modifier = Modifier.align(when (AerialSettings.widgetPosition) {
-                    1 -> Alignment.TopCenter
-                    2 -> Alignment.TopEnd
-                    else -> Alignment.TopStart
-                }).padding(
-                    start = if (AerialSettings.widgetPosition == 0) 112.dp else 0.dp,
-                    end = if (AerialSettings.widgetPosition == 2) 112.dp else 0.dp,
-                    top = 238.dp,
-                ),
-                size = AerialSettings.widgetSize,
-                now = now,
-            )
-        }
         if (AerialSettings.showNavigation && overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
             YaerialNavigationRail(
                 selected = yaerialPage,

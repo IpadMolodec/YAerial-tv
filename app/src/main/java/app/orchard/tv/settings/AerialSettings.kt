@@ -124,9 +124,6 @@ object AerialSettings {
 
     /** Show the quick navigation rail on Home. */
     var showNavigation by mutableStateOf(true); private set
-    var homeWidgets by mutableStateOf(true); private set
-    var widgetSize by mutableIntStateOf(1); private set
-    var widgetPosition by mutableIntStateOf(0); private set
 
     /**
      * Apps a row on Home: [HOME_COLUMNS]. Folders follow the same setting.
@@ -268,9 +265,6 @@ object AerialSettings {
         pinArrows = prefs.getBoolean("pin_arrows", false)
         oneRowHome = prefs.getBoolean("one_row_home", true)
         showNavigation = prefs.getBoolean("show_navigation", true)
-        homeWidgets = prefs.getBoolean("home_widgets", true)
-        widgetSize = prefs.getInt("widget_size", 1).coerceIn(0, 2)
-        widgetPosition = prefs.getInt("widget_position", 0).coerceIn(0, 2)
         peekNextRow = prefs.getBoolean("peek_next_row", true)
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
@@ -345,18 +339,6 @@ object AerialSettings {
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("show_navigation", on) }
     }
 
-    fun chooseHomeWidgets(on: Boolean) {
-        homeWidgets = on
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("home_widgets", on) }
-    }
-    fun chooseWidgetSize(size: Int) {
-        widgetSize = size.coerceIn(0, 2)
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putInt("widget_size", widgetSize) }
-    }
-    fun chooseWidgetPosition(position: Int) {
-        widgetPosition = position.coerceIn(0, 2)
-        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putInt("widget_position", widgetPosition) }
-    }
     fun chooseOneRowHome(on: Boolean) {
         oneRowHome = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("one_row_home", on) }
