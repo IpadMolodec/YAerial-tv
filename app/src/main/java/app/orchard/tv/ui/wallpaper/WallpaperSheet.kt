@@ -330,12 +330,15 @@ fun WallpaperSheet(
                     )
                     Choices(
                         R.string.st_effects, null, note,
-                        listOf(Effects.Auto to R.string.st_effects_auto, Effects.Full to R.string.st_effects_full, Effects.Lite to R.string.st_effects_lite),
+                        listOf(Effects.Auto to R.string.st_effects_auto, Effects.Full to R.string.st_effects_full, Effects.Balanced to R.string.st_effects_balanced, Effects.Lite to R.string.st_effects_lite),
                         AerialSettings.effects, AerialSettings::chooseEffects,
                         hintOf = {
                             stringResource(
-                                if (it == Effects.Auto && AerialSettings.lowEnd) R.string.st_effects_auto_lite_hint
-                                else R.string.st_effects_hint,
+                                when {
+                                    it == Effects.Auto && AerialSettings.lowEnd -> R.string.st_effects_auto_lite_hint
+                                    it == Effects.Balanced -> R.string.st_effects_balanced_hint
+                                    else -> R.string.st_effects_hint
+                                },
                             )
                         },
                     )
