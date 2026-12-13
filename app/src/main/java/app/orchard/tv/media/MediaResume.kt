@@ -61,14 +61,16 @@ object MediaResume {
             if (!isVideo) continue
 
             val packageName = controller.packageName ?: continue
-            val key = "media:$packageName:${title.hashCode()}"
+            val mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)?.takeIf { it.isNotBlank() } ?: title
+            val key = "media:$packageName:$mediaId"
             val duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION).coerceAtLeast(0L)
             val state = controller.playbackState
             val position = state?.position ?: 0L
             val completed = duration > 0L &&
-                position >= (duration - 5_000L).coerceAtLeast(0L) &&
+                position >= (duration - 1_000L).coerceAtLeast(0L) &&
                 state != null &&
-                (state.state == PlaybackState.STATE_STOPPED || state.state == PlaybackState.STATE_NONE)
+                state.state != PlaybackState.STATE_PLAYING &&
+                state.state != PlaybackState.STATE_BUFFERING
             if (completed) {
                 lastSeen.remove(key)
                 lastPosition.remove(key)
@@ -79,6 +81,7 @@ object MediaResume {
             val old = previous[key]
             val rawArtwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
                 ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
                 ?: continue
             val artwork = old?.takeIf { it.token == controller.sessionToken }?.artwork
                 ?: Bitmap.createScaledBitmap(rawArtwork, minOf(rawArtwork.width, 720),
@@ -95,7 +98,7 @@ object MediaResume {
             if (item.key in found) continue
             val last = lastPosition[item.key] ?: 0L
             val finishedBeforeSessionClosed = item.durationMs > 0L &&
-                last >= (item.durationMs - 5_000L).coerceAtLeast(0L)
+                last >= (item.durationMs - 1_000L).coerceAtLeast(0L)
             if (finishedBeforeSessionClosed) {
                 lastSeen.remove(item.key)
                 lastPosition.remove(item.key)
