@@ -1230,6 +1230,10 @@ class MainActivity : ComponentActivity() {
             vm.whenUnlocked { launch(app, bounds) }
             return
         }
+        if (app.mediaResume?.let(MediaResume::open) == true) {
+            openedAppSinceHome = true
+            return
+        }
         openedAppSinceHome = true
         SystemProbe.settingsTileIntent(this, app.packageName)?.let {
             open(it)
