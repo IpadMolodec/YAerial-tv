@@ -65,7 +65,7 @@ enum class UiSounds(val key: String) {
  * cannot keep up (issues #232, #354). Auto is Lite on a low-end TV (DeviceClass) and Full elsewhere.
  */
 enum class Effects(val key: String) {
-    Auto("auto"), Full("full"), Lite("lite");
+    Auto("auto"), Full("full"), Balanced("balanced"), Lite("lite");
 
     companion object {
         fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Auto
@@ -262,6 +262,9 @@ object AerialSettings {
 
     /** Draw the lighter interface (see [Effects]). */
     val lite: Boolean get() = effects == Effects.Lite || (effects == Effects.Auto && lowEnd)
+
+    /** Keep glass and sheen, but skip per-tile parallax for a middle ground between Full and Lite. */
+    val reduceParallax: Boolean get() = effects == Effects.Balanced || lite
     private const val DEFAULT_SCREENSAVER_MINUTES = 5
 
     val HOME_COLUMNS = 3..8
