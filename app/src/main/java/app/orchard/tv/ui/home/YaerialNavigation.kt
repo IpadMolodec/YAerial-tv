@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -456,7 +457,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
     Pressable(
         onClick = onClick,
         focusedScale = 1.045f,
-        label = "${app.name}. Выбрать приложение",
+        label = "${app.name}. ${app.description} Выбрать приложение",
         modifier = Modifier.width(164.dp).height(164.dp),
     ) { state ->
         LaunchedEffect(state.focused) {
@@ -477,27 +478,35 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                 .clip(cardShape)
                 .then(if (selected || state.focused) Modifier.border(2.dp, Color(0xFF9FC7FF), cardShape) else Modifier)
                 .background(surface)
-                .padding(10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(9.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
+            // Wide, app-specific artwork gives every listing a proper TV-style cover.
             Box(
-                Modifier.width(72.dp).height(72.dp).clip(RoundedCornerShape(18.dp))
-                    .background(if (app.iconRes != 0) Color.White else app.logoColor)
-                    .padding(8.dp),
+                Modifier.fillMaxWidth().height(78.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(app.logoColor, app.logoColor.copy(alpha = 0.72f), Color(0xFF101827)),
+                        ),
+                    )
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                BasicText(
+                    app.logoText.ifBlank { app.name.take(2).uppercase() },
+                    style = Type.Title.copy(
+                        color = Color.White.copy(alpha = if (app.iconRes != 0) 0.24f else 0.94f),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 28.sp,
+                    ),
+                )
                 if (app.iconRes != 0) {
                     Image(
                         painter = painterResource(app.iconRes),
-                        contentDescription = app.name,
+                        contentDescription = "${app.name}, обложка",
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    BasicText(
-                        app.logoText,
-                        style = Type.Title.copy(color = Color.White, fontWeight = FontWeight.Bold),
+                        modifier = Modifier.width(54.dp).height(54.dp),
                     )
                 }
             }
@@ -505,10 +514,18 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                 app.name,
                 style = Type.Headline.copy(color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
             )
-            BasicText(
-                if (selected) "Выбрано" else "Выбрать",
-                style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 10.sp),
-            )
+            AnimatedVisibility(visible = state.focused) {
+                BasicText(
+                    app.description,
+                    style = Type.Caption.copy(color = Color.White.copy(alpha = 0.84f), fontSize = 9.sp),
+                )
+            }
+            if (!state.focused) {
+                BasicText(
+                    if (selected) "Выбрано" else "Наведите для описания",
+                    style = Type.Caption.copy(color = Color(0xFF9FC7FF), fontSize = 9.sp),
+                )
+            }
         }
     }
 }
