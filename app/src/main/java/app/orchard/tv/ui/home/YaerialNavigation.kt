@@ -173,6 +173,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
             Triple("Магазины", "Каталоги и обновления", "Свободные каталоги и обновление приложений."),
             Triple("Инструменты", "Передача файлов", "Передача файлов между устройствами и полезные утилиты."),
             Triple("Игры", "Игровые приложения", "Эмуляторы и игровые приложения для Android TV."),
+            Triple("Модификации", "Неофициальные сборки", "Сторонние версии приложений от сообщества."),
         )
     }
     val catalog = remember {
@@ -187,7 +188,6 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
             ),
             listOf(
                 StoreApp("Кинопоиск", "Официальный Android TV-клиент фильмов и сериалов.", "Google Play · официальный каталог", "", "", 0, "КИНОПОИСК", Color(0xFFF4C542), "ru.kinopoisk.tv"),
-                StoreApp("Кинопоиск Mod", "Неофициальная модификация от сообщества. Открывается тема обсуждения, не прямая загрузка APK.", "4PDA · сторонняя сборка · проверяйте отзывы и подпись", "", "", 0, "КИНОПОИСК MOD", Color(0xFFB58A32), communityUrl = "https://4pda.to/forum/index.php?showtopic=993445"),
                 StoreApp("VK Видео", "Видео, шоу, фильмы и трансляции для Android TV.", "Google Play · официальный каталог", "", "", 0, "VK ВИДЕО", Color(0xFF2787F5), "com.vk.tv"),
                 StoreApp("RUTUBE", "Видео, фильмы, сериалы и прямые эфиры.", "Google Play · официальный каталог", "", "", 0, "RUTUBE", Color(0xFFEF3939), "rtb.mobile.android"),
                 StoreApp("Wink", "Онлайн-кинотеатр и ТВ для Android TV.", "Google Play · официальный каталог", "", "", 0, "WINK", Color(0xFF7C4DFF), "ru.rt.video.app.tv"),
@@ -229,10 +229,71 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 StoreApp("Lemuroid", "Эмулятор классических игровых систем.", "Google Play · официальный каталог", "", "", 0, "Lemuroid", Color(0xFF55A66B), "com.swordfish.lemuroid"),
                 StoreApp("RetroArch", "Мультисистемная игровая платформа.", "Google Play · официальный каталог", "", "", 0, "RetroArch", Color(0xFF354C6E), "com.retroarch"),
             ),
+            listOf(
+                StoreApp("Кинопоиск Mod", "Версия 2.277.3-4. Неофициальный APK из темы 4PDA.", "4PDA · прямая ссылка на APK", "https://4pda.to/forum/dl/post/36675844/Kinopoisk_TV_2.277.3-4_Mod.apk", "kinopoisk-tv-2.277.3-4-mod.apk", 0, "КИНОПОИСК MOD", Color(0xFFB58A32)),
+                StoreApp("VK Видео Mod", "Модифицированная версия VK Видео. Откроется указанный пост 4PDA: прямой APK-адрес пока не извлечён.", "4PDA · пост с модификацией", "", "", 0, "VK VIDEO MOD", Color(0xFF2787F5), communityUrl = "https://4pda.to/forum/index.php?showtopic=1044956&view=findpost&p=146473014"),
+                StoreApp("Ру-тубыч", "Неофициальный клиент RuTube. Откроется указанный пост 4PDA: прямой APK-адрес пока не извлечён.", "4PDA · пост с приложением", "", "", 0, "РУ-ТУБЫЧ", Color(0xFFEF3939), communityUrl = "https://4pda.to/forum/index.php?showtopic=1129095&view=findpost&p=145860402"),
+            ),
         )
     }
     val apps = catalog[selectedCategory]
     val selectedApp = apps[selectedAppIndex.coerceIn(apps.indices)]
+
+    fun performStoreAction(appToDownload: StoreApp) {
+        if (downloadId != null) return
+        val communityUrl = appToDownload.communityUrl
+        val playStoreId = appToDownload.playStoreId
+        if (communityUrl != null) {
+            runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse(communityUrl))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }.onFailure {
+                downloadStatus = "Не удалось открыть страницу 4PDA"
+            }
+        } else if (playStoreId != null) {
+            val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$playStoreId"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(marketIntent) }.onFailure {
+                runCatching {
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$playStoreId"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }
+        } else if (appToDownload.url.isBlank()) {
+            downloadStatus = "Для этой модификации пока нет прямой ссылки на APK"
+        } else {
+            downloadAppName = appToDownload.name
+            downloadProgress = 0
+            downloadStatus = "Подготовка загрузки…"
+            scope.launch {
+                runCatching {
+                    val resolvedUrl = withContext(Dispatchers.IO) {
+                        resolveStoreDownloadUrl(appToDownload.url)
+                    }
+                    val request = DownloadManager.Request(Uri.parse(resolvedUrl))
+                        .setTitle("${appToDownload.name}.apk")
+                        .setDescription("Загрузка из магазина Yaerial TV")
+                        .setMimeType("application/vnd.android.package-archive")
+                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                        .setAllowedOverMetered(true)
+                        .setAllowedOverRoaming(false)
+                        .setDestinationInExternalFilesDir(
+                            context,
+                            Environment.DIRECTORY_DOWNLOADS,
+                            appToDownload.fileName,
+                        )
+                    downloadId = downloadManager.enqueue(request)
+                    downloadStatus = "Загрузка началась"
+                }.onFailure {
+                    downloadStatus = "Не удалось начать загрузку: ${it.message ?: "ошибка сети"}"
+                }
+            }
+        }
+    }
 
     LaunchedEffect(downloadId) {
         val id = downloadId ?: return@LaunchedEffect
@@ -324,7 +385,10 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         app = app,
                         selected = selectedAppIndex == index,
                         onFocus = { selectedAppIndex = index },
-                        onClick = { selectedAppIndex = index },
+                        onClick = {
+                            selectedAppIndex = index
+                            if (selectedCategory == categories.lastIndex) performStoreAction(app)
+                        },
                     )
                 }
             }
@@ -356,65 +420,11 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     }
                 }
                 Pressable(
-                    onClick = {
-                        if (downloadId == null) {
-                            val appToDownload = selectedApp
-                            val communityUrl = appToDownload.communityUrl
-                            val playStoreId = appToDownload.playStoreId
-                            if (communityUrl != null) {
-                                runCatching {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(communityUrl))
-                                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    )
-                                }.onFailure {
-                                    downloadStatus = "Не удалось открыть страницу сообщества"
-                                }
-                            } else if (playStoreId != null) {
-                                val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$playStoreId"))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                runCatching { context.startActivity(marketIntent) }.onFailure {
-                                    runCatching {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$playStoreId"))
-                                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }
-                                }
-                            } else {
-                            downloadAppName = appToDownload.name
-                            downloadProgress = 0
-                            downloadStatus = "Подготовка загрузки…"
-                            scope.launch {
-                                runCatching {
-                                    val resolvedUrl = withContext(Dispatchers.IO) {
-                                        resolveStoreDownloadUrl(appToDownload.url)
-                                    }
-                                    val request = DownloadManager.Request(Uri.parse(resolvedUrl))
-                                        .setTitle("${appToDownload.name}.apk")
-                                        .setDescription("Загрузка из магазина Yaerial TV")
-                                        .setMimeType("application/vnd.android.package-archive")
-                                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                        .setAllowedOverMetered(true)
-                                        .setAllowedOverRoaming(false)
-                                        .setDestinationInExternalFilesDir(
-                                            context,
-                                            Environment.DIRECTORY_DOWNLOADS,
-                                            appToDownload.fileName,
-                                        )
-                                    downloadId = downloadManager.enqueue(request)
-                                    downloadStatus = "Загрузка началась"
-                                }.onFailure {
-                                    downloadStatus = "Не удалось начать загрузку: ${it.message ?: "ошибка сети"}"
-                                }
-                            }
-                            }
-                        }
-                    },
+                    onClick = { performStoreAction(selectedApp) },
                     enabled = downloadId == null,
                     focusedScale = 1.04f,
                     label = when {
-                        selectedApp.communityUrl != null -> "Открыть тему сообщества: ${selectedApp.name}"
+                        selectedApp.communityUrl != null -> "Открыть пост 4PDA: ${selectedApp.name}"
                         selectedApp.playStoreId != null -> "Открыть в Google Play: ${selectedApp.name}"
                         downloadId == null -> "Скачать APK: ${selectedApp.name}"
                         else -> "Идёт загрузка"
@@ -429,7 +439,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     ) {
                         BasicText(
                             when {
-                                selectedApp.communityUrl != null -> "Открыть тему 4PDA"
+                                selectedApp.communityUrl != null -> "Открыть пост 4PDA"
                                 selectedApp.playStoreId != null -> "Открыть Google Play"
                                 downloadId == null -> "Скачать APK"
                                 else -> "Загрузка…"
