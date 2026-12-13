@@ -20,8 +20,8 @@ import androidx.compose.runtime.setValue
 
 /**
  * Media sessions are the public Android bridge used by players to expose the currently playing
- * item. We only create a tile when a session explicitly identifies itself as video (or supplies
- * video dimensions), and it provides both a title and artwork.
+ * item. We only create a tile when a session explicitly identifies itself as video (or belongs
+ * to a known video player such as SmartTube), and it provides both a title and artwork.
  */
 data class MediaResumeItem(
     val key: String,
@@ -107,7 +107,7 @@ object MediaResume {
             editor.putString("$id.package", item.packageName)
                 .putString("$id.title", item.title)
                 .putLong("$id.duration", item.durationMs)
-                 .putLong("$id.position", positions[item.key] ?: 0L)
+                .putLong("$id.position", positions[item.key] ?: 0L)
                 .putLong("$id.updated", seenWall[item.key] ?: wallNow)
         }
         // Batch preference removals into the same commit: one disk write instead of one
