@@ -183,7 +183,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 StoreApp("Just Player", "Лёгкий плеер для локального видео и потоков.", "GitHub · официальный проект", "justplayer-latest", "just-player.apk", 0, "JUST PLAYER", Color(0xFF405A78)),
                 StoreApp("NewPipe", "Открытый видеоклиент. Управление пультом зависит от ТВ.", "GitHub · официальный проект", "newpipe-latest", "newpipe.apk", 0, "NewPipe", Color(0xFFFF7A32)),
                 StoreApp("Kodi", "Медиаплеер и центр домашней медиатеки.", "Google Play · официальный каталог", "", "", 0, "KODI", Color(0xFF1687D9), "org.xbmc.kodi"),
-                StoreApp("mpv-android", "Минималистичный плеер для видео и сетевых потоков.", "GitHub · официальный проект", "https://github.com/mpv-android/mpv-android/releases/latest", "mpv-android.apk", 0, "mpv", Color(0xFF42A5F5)),
+                StoreApp("mpv-android", "Минималистичный плеер для видео и сетевых потоков.", "GitHub · официальный проект", "mpv-latest", "mpv-android.apk", 0, "mpv", Color(0xFF42A5F5)),
             ),
             listOf(
                 StoreApp("Netflix", "Фильмы и сериалы. Доступность зависит от региона и устройства.", "Google Play · официальный каталог", "", "", 0, "NETFLIX", Color(0xFFE50914), "com.netflix.ninja"),
@@ -425,6 +425,11 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
 }
 
 private fun resolveStoreDownloadUrl(url: String): String {
+    if (url == "mpv-latest") {
+        val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
+            ?: error("Архитектура телевизора не поддерживается")
+        return githubLatestAsset("mpv-android/mpv-android") { it == "app-default-$abi-release.apk" }
+    }
     if (url == "localsend-latest") {
         val abi = android.os.Build.SUPPORTED_ABIS.firstOrNull { it == "arm64-v8a" || it == "armeabi-v7a" }
             ?: error("Архитектура телевизора не поддерживается")
@@ -562,6 +567,7 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
                         fontWeight = FontWeight.Bold,
                         fontSize = if (app.logoText.length > 8) 19.sp else 26.sp,
                     ),
+                    maxLines = 1,
                 )
                 if (app.iconRes != 0) {
                     Image(
