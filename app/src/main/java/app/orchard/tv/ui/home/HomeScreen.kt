@@ -986,7 +986,7 @@ fun HomeScreen(
                                             }
                                         },
                                         onLongPress = { bounds ->
-                                            if (moving == null && !Restricted.active && !vm.noteHomeLocked()) {
+                                            if (app.mediaResume == null && moving == null && !Restricted.active && !vm.noteHomeLocked()) {
                                                 focusAfterOverlay = app.key; indexAfterOverlay = index
                                                 vm.overlay = Overlay.AppMenu(app.key, bounds ?: Rect.Zero)
                                             }
