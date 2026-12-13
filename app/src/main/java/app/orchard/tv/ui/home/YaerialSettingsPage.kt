@@ -93,13 +93,13 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
             }
         }
 
-        SettingsSection("ВИД ПРИЛОЖЕНИЙ", "Форма, подписи и визуальный стиль") {
+        SettingsSection("ВИД", "Форма, подписи и визуальный стиль") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionCard("Форма плиток", shapeName(AerialSettings.appShape), Glyph.Photo, Modifier.weight(1f)) {
                     val shapes = AppTileShape.entries
                     AerialSettings.chooseAppShape(shapes[(shapes.indexOf(AerialSettings.appShape) + 1) % shapes.size])
                 }
-                ActionCard("Названия", when (AerialSettings.appNamesMode) {
+                ActionCard("Подписи", when (AerialSettings.appNamesMode) {
                     AppNamesMode.Focused -> "Только выбранное"
                     AppNamesMode.All -> "Все"
                     AppNamesMode.None -> "Скрыты"
