@@ -41,6 +41,7 @@ object MediaResume {
     private const val PREFS = "media_resume"
     private var restored = false
     private val lastSeen = HashMap<String, Long>()
+    private val lastSeenWall = HashMap<String, Long>()
     private val lastPosition = HashMap<String, Long>()
     private val controllers = HashMap<String, MediaController>()
 
@@ -53,14 +54,18 @@ object MediaResume {
         restored = true
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val now = SystemClock.elapsedRealtime()
+        val wallNow = System.currentTimeMillis()
         val restoredItems = prefs.getStringSet("keys", emptySet()).orEmpty().mapNotNull { key ->
             val id = key.hashCode().toString()
+            val savedAt = prefs.getLong("$id.updated", 0L)
+            if (savedAt <= 0L || wallNow - savedAt > KEEP_MS) return@mapNotNull null
             val artworkFile = File(context.filesDir, "media-resume-$id.jpg")
             val bitmap = BitmapFactory.decodeFile(artworkFile.absolutePath) ?: return@mapNotNull null
             val packageName = prefs.getString("$id.package", null) ?: return@mapNotNull null
             val title = prefs.getString("$id.title", null) ?: return@mapNotNull null
             val duration = prefs.getLong("$id.duration", 0L)
             lastSeen[key] = now
+            lastSeenWall[key] = savedAt
             lastPosition[key] = prefs.getLong("$id.position", 0L)
             MediaResumeItem(key, packageName, title, null, bitmap, duration, null)
         }
@@ -72,6 +77,7 @@ object MediaResume {
         val previousKeys = prefs.getStringSet("keys", emptySet()).orEmpty().toSet()
         val currentKeys = current.mapTo(LinkedHashSet()) { it.key }
         val editor = prefs.edit().putStringSet("keys", currentKeys)
+        val wallNow = System.currentTimeMillis()
         for (item in current) {
             val id = item.key.hashCode().toString()
             val artworkFile = File(context.filesDir, "media-resume-$id.jpg")
@@ -84,13 +90,14 @@ object MediaResume {
                 .putString("$id.title", item.title)
                 .putLong("$id.duration", item.durationMs)
                 .putLong("$id.position", lastPosition[item.key] ?: 0L)
+                .putLong("$id.updated", lastSeenWall[item.key] ?: wallNow)
         }
         editor.apply()
         (previousKeys - currentKeys).forEach { key ->
             File(context.filesDir, "media-resume-${key.hashCode()}.jpg").delete()
             val id = key.hashCode().toString()
             prefs.edit().remove("$id.package").remove("$id.title")
-                .remove("$id.duration").remove("$id.position").apply()
+                .remove("$id.duration").remove("$id.position").remove("$id.updated").apply()
         }
     }
 
@@ -101,6 +108,7 @@ object MediaResume {
             ?: return
         val active = runCatching { manager.getActiveSessions(listener) }.getOrNull() ?: return
         val now = SystemClock.elapsedRealtime()
+        val wallNow = System.currentTimeMillis()
         val previous = items.associateBy { it.key }
         val found = LinkedHashMap<String, MediaResumeItem>()
 
@@ -126,6 +134,7 @@ object MediaResume {
                 state.state != PlaybackState.STATE_BUFFERING
             if (completed) {
                 lastSeen.remove(key)
+                lastSeenWall.remove(key)
                 lastPosition.remove(key)
                 controllers.remove(key)
                 continue
@@ -141,6 +150,7 @@ object MediaResume {
                     (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1), true)
             found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration, controller.sessionActivity)
             lastSeen[key] = now
+            lastSeenWall[key] = wallNow
             lastPosition[key] = position.coerceAtLeast(0L)
             controllers[key] = controller
         }
@@ -154,6 +164,7 @@ object MediaResume {
                 last >= (item.durationMs - 1_000L).coerceAtLeast(0L)
             if (finishedBeforeSessionClosed) {
                 lastSeen.remove(item.key)
+                lastSeenWall.remove(item.key)
                 lastPosition.remove(item.key)
                 controllers.remove(item.key)
             } else if (now - (lastSeen[item.key] ?: now) < KEEP_MS) {
