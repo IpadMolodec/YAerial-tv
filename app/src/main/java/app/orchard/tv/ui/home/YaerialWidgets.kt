@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -138,7 +139,7 @@ private fun SettingsAction(title: String, value: String, glyph: Glyph, onClick: 
     }
 }
 
-private fun Modifier.graphicsLayerScale(scale: Float): Modifier = androidx.compose.ui.graphics.graphicsLayer {
+private fun Modifier.graphicsLayerScale(scale: Float): Modifier = graphicsLayer {
     scaleX = scale
     scaleY = scale
 }
