@@ -1008,8 +1008,8 @@ fun HomeScreen(
             }
             AnimatedVisibility(
                 visible = navigationVisible,
-                enter = fadeIn(tween(180)) + slideInHorizontally(tween(240, easing = Motion.EaseOut)) { -it },
-                exit = fadeOut(tween(140)) + slideOutHorizontally(tween(190, easing = Motion.EaseOut)) { -it },
+                enter = fadeIn(tween(400, easing = Motion.EaseOut)) + slideInHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
+                exit = fadeOut(tween(400, easing = Motion.EaseOut)) + slideOutHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 Box(
