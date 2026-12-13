@@ -324,7 +324,9 @@ fun HomeScreen(
     val oneRow = AerialSettings.oneRowHome
     val splitAt = if (oneRow) apps.size else (apps.size + 1) / 2
     val homeRows = remember(apps, oneRow) { listOf(apps.take(splitAt), apps.drop(splitAt)) }
-    val ribbonStates = listOf(rememberLazyListState(), rememberLazyListState())
+    val firstRibbonState = rememberLazyListState()
+    val secondRibbonState = rememberLazyListState()
+    val ribbonStates = remember(firstRibbonState, secondRibbonState) { listOf(firstRibbonState, secondRibbonState) }
     LaunchedEffect(ribbonStates, apps) {
         snapshotFlow {
             ribbonStates.flatMap { state ->
