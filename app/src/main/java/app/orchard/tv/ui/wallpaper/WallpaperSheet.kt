@@ -242,11 +242,6 @@ fun WallpaperSheet(
                         AerialSettings.peekNextRow, AerialSettings::choosePeekNextRow,
                     )
                     Choices(
-                        R.string.st_navigation, stringResource(R.string.st_navigation_hint), note,
-                        listOf(true to R.string.st_on, false to R.string.st_off),
-                        AerialSettings.showNavigation, AerialSettings::chooseShowNavigation,
-                    )
-                    Choices(
                         R.string.st_columns, stringResource(R.string.st_columns_hint), note,
                         AerialSettings.HOME_COLUMNS.map { it to it.toString() },
                         AerialSettings.homeColumns, AerialSettings::chooseHomeColumns,
@@ -258,17 +253,9 @@ fun WallpaperSheet(
                             AppTileShape.Rectangular to R.string.st_shape_rectangular,
                             AppTileShape.Square to R.string.st_shape_square,
                             AppTileShape.Circle to R.string.st_shape_circle,
-                            AppTileShape.RoundedSquare to R.string.st_shape_rounded_square,
-                            AppTileShape.Triangle to R.string.st_shape_triangle,
-                            AppTileShape.Diamond to R.string.st_shape_diamond,
-                            AppTileShape.Pentagon to R.string.st_shape_pentagon,
-                            AppTileShape.Hexagon to R.string.st_shape_hexagon,
-                            AppTileShape.Octagon to R.string.st_shape_octagon,
-                            AppTileShape.Capsule to R.string.st_shape_capsule,
-                            AppTileShape.DoubleBubble to R.string.st_shape_double_bubble,
                         ),
                         AerialSettings.appShape, AerialSettings::chooseAppShape,
-                        itemsPerRow = 4,
+                        itemsPerRow = 3,
                     )
                     Choices(
                         R.string.st_plate, stringResource(R.string.st_plate_hint), note,
