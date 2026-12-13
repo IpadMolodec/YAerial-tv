@@ -21,6 +21,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import app.orchard.tv.R
 import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
@@ -150,21 +154,16 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
     val downloadManager = remember { context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager }
     val categories = listOf(
         Triple("Видео", "Кинотеатры и видеоплееры", "Приложения для фильмов, сериалов и локального видео."),
-        Triple("Музыка", "Плееры и музыкальные сервисы", "Музыка и локальная медиатека."),
         Triple("Инструменты", "Полезные приложения для ТВ", "Браузеры и свободные каталоги приложений."),
     )
     val catalog = listOf(
         listOf(
-            StoreApp("SmartTube", "YouTube-клиент для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk"),
-            StoreApp("VLC", "Универсальный аудио- и видеоплеер. Поддерживает Android TV.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk"),
+            StoreApp("SmartTube", "YouTube-клиент с интерфейсом для Android TV.", "GitHub · официальный проект", "https://github.com/yuliskov/SmartTube/releases/download/latest/smarttube_stable.apk", "smarttube.apk", R.drawable.store_smarttube),
+            StoreApp("VLC", "Универсальный видеоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk", R.drawable.store_vlc),
         ),
         listOf(
-            StoreApp("VLC", "Музыкальный и аудиоплеер с поддержкой множества форматов.", "VideoLAN · официальный сайт", "vlc-latest", "vlc.apk"),
-            StoreApp("Spotify", "Музыка, альбомы, плейлисты и подкасты.", "Google Play · Spotify", "https://play.google.com/store/apps/details?id=com.spotify.music", "spotify.apk", true),
-        ),
-        listOf(
-            StoreApp("TV Bro", "Браузер с интерфейсом для телевизора и управления пультом.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk"),
-            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk"),
+            StoreApp("TV Bro", "Браузер с интерфейсом для телевизора и управления пультом.", "GitHub · официальный проект", "tvbro-latest", "tvbro.apk", R.drawable.store_tvbro),
+            StoreApp("F-Droid", "Каталог свободных приложений с открытым исходным кодом.", "F-Droid · официальный сайт", "https://f-droid.org/repo/org.fdroid.fdroid_2000053.apk", "fdroid.apk", R.drawable.store_fdroid),
         ),
     )
     val apps = catalog[selectedCategory]
@@ -289,9 +288,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                 }
                 Pressable(
                     onClick = {
-                        if (selectedApp.externalStore) {
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(selectedApp.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                        } else if (downloadId == null) {
+                        if (downloadId == null) {
                             val appToDownload = selectedApp
                             downloadAppName = appToDownload.name
                             downloadProgress = 0
@@ -323,7 +320,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                     },
                     enabled = downloadId == null,
                     focusedScale = 1.04f,
-                    label = if (selectedApp.externalStore) "Открыть Google Play: ${selectedApp.name}" else if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
+                    label = if (downloadId == null) "Скачать APK: ${selectedApp.name}" else "Идёт загрузка",
                     modifier = Modifier.width(190.dp).height(58.dp),
                 ) { state ->
                     Box(
@@ -333,7 +330,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
                         contentAlignment = Alignment.Center,
                     ) {
                         BasicText(
-                            if (selectedApp.externalStore) "Открыть Google Play" else if (downloadId == null) "Скачать APK" else "Загрузка…",
+                            if (downloadId == null) "Скачать APK" else "Загрузка…",
                             style = Type.Caption.copy(color = Color.White, fontWeight = FontWeight.SemiBold),
                         )
                     }
@@ -383,7 +380,7 @@ private data class StoreApp(
     val source: String,
     val url: String,
     val fileName: String,
-    val externalStore: Boolean = false,
+    val iconRes: Int,
 )
 
 @Composable
@@ -416,26 +413,15 @@ private fun StoreAppCard(app: StoreApp, selected: Boolean, onFocus: () -> Unit, 
         ) {
             Box(
                 Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(11.dp))
-                    .background(when (app.name) {
-                        "SmartTube" -> Color(0xFF9D2525)
-                        "VLC" -> Color(0xFFB76A18)
-                        "F-Droid" -> Color(0xFF2878A8)
-                        "TV Bro" -> Color(0xFF276B59)
-                        "Spotify" -> Color(0xFF176B43)
-                        else -> Color(0xFF354D70)
-                    }),
+                    .background(Color.White.copy(alpha = 0.96f))
+                    .padding(8.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                BasicText(
-                    when (app.name) {
-                        "SmartTube" -> "▶"
-                        "VLC" -> "◢"
-                        "F-Droid" -> "F"
-                        "TV Bro" -> "B"
-                        "Spotify" -> "≋"
-                        else -> app.name.take(1)
-                    },
-                    style = Type.Title.copy(color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold),
+                Image(
+                    painter = painterResource(app.iconRes),
+                    contentDescription = app.name,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
             BasicText(
