@@ -207,12 +207,4 @@ private fun shapeName(shape: AppTileShape): String = when (shape) {
     AppTileShape.Rectangular -> "Прямоугольник"
     AppTileShape.Square -> "Квадрат"
     AppTileShape.Circle -> "Круг"
-    AppTileShape.RoundedSquare -> "Скруглённый квадрат"
-    AppTileShape.Triangle -> "Треугольник"
-    AppTileShape.Diamond -> "Ромб"
-    AppTileShape.Pentagon -> "Пятиугольник"
-    AppTileShape.Hexagon -> "Шестиугольник"
-    AppTileShape.Octagon -> "Восьмиугольник"
-    AppTileShape.Capsule -> "Капсула"
-    AppTileShape.DoubleBubble -> "Два шара"
 }
