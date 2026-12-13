@@ -4,12 +4,15 @@ import android.content.ComponentName
 import android.content.Context
 import android.app.PendingIntent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.SystemClock
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -23,7 +26,7 @@ data class MediaResumeItem(
     val key: String,
     val packageName: String,
     val title: String,
-    val token: MediaSession.Token,
+    val token: MediaSession.Token?,
     val artwork: Bitmap,
     val durationMs: Long,
     val sessionActivity: PendingIntent?,
@@ -35,6 +38,8 @@ object MediaResume {
     private const val VIDEO_HEIGHT = "android.media.metadata.VIDEO_HEIGHT"
     private const val KEEP_MS = 12L * 60L * 60L * 1000L
 
+    private const val PREFS = "media_resume"
+    private var restored = false
     private val lastSeen = HashMap<String, Long>()
     private val lastPosition = HashMap<String, Long>()
     private val controllers = HashMap<String, MediaController>()
@@ -42,8 +47,56 @@ object MediaResume {
     var items by mutableStateOf<List<MediaResumeItem>>(emptyList())
         private set
 
+    /** Restore cached video tiles even when the player has not published a live session yet. */
+    fun restore(context: Context) {
+        if (restored) return
+        restored = true
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val now = SystemClock.elapsedRealtime()
+        val restoredItems = prefs.getStringSet("keys", emptySet()).orEmpty().mapNotNull { key ->
+            val id = key.hashCode().toString()
+            val artworkFile = File(context.filesDir, "media-resume-$id.jpg")
+            val bitmap = BitmapFactory.decodeFile(artworkFile.absolutePath) ?: return@mapNotNull null
+            val packageName = prefs.getString("$id.package", null) ?: return@mapNotNull null
+            val title = prefs.getString("$id.title", null) ?: return@mapNotNull null
+            val duration = prefs.getLong("$id.duration", 0L)
+            lastSeen[key] = now
+            lastPosition[key] = prefs.getLong("$id.position", 0L)
+            MediaResumeItem(key, packageName, title, null, bitmap, duration, null)
+        }
+        items = restoredItems
+    }
+
+    private fun persist(context: Context, current: List<MediaResumeItem>) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val previousKeys = prefs.getStringSet("keys", emptySet()).orEmpty().toSet()
+        val currentKeys = current.mapTo(LinkedHashSet()) { it.key }
+        val editor = prefs.edit().putStringSet("keys", currentKeys)
+        for (item in current) {
+            val id = item.key.hashCode().toString()
+            val artworkFile = File(context.filesDir, "media-resume-$id.jpg")
+            if (!artworkFile.exists()) {
+                runCatching {
+                    FileOutputStream(artworkFile).use { item.artwork.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+                }
+            }
+            editor.putString("$id.package", item.packageName)
+                .putString("$id.title", item.title)
+                .putLong("$id.duration", item.durationMs)
+                .putLong("$id.position", lastPosition[item.key] ?: 0L)
+        }
+        editor.apply()
+        (previousKeys - currentKeys).forEach { key ->
+            File(context.filesDir, "media-resume-${key.hashCode()}.jpg").delete()
+            val id = key.hashCode().toString()
+            prefs.edit().remove("$id.package").remove("$id.title")
+                .remove("$id.duration").remove("$id.position").apply()
+        }
+    }
+
     /** Safe to call when notification-listener access has not been granted. */
     fun refresh(context: Context, listener: ComponentName) {
+        restore(context)
         val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
             ?: return
         val active = runCatching { manager.getActiveSessions(listener) }.getOrNull() ?: return
@@ -112,6 +165,7 @@ object MediaResume {
             }
         }
         items = found.values.toList()
+        persist(context, items)
     }
 
     /**
