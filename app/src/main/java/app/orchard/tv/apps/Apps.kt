@@ -312,6 +312,18 @@ object AppCatalog {
         if (skyworthHomes) found.remove("com.example.android.home")
         found.remove(context.packageName)
 
+        // Firmware services often expose launcher activities only so their settings/service
+        // screens can be reached by the vendor launcher. They have no app icon or TV banner,
+        // and showing Android's generic fallback icon creates useless tiles (and cold-start work).
+        // Keep known Aerial-drawn system tiles, stock Homes, and packages with a user/library icon.
+        found.entries.removeAll { (pkg, pair) ->
+            val info = pair.first
+            val hasArtwork = info.iconResource != 0 || info.applicationInfo.icon != 0 ||
+                info.bannerResource != 0 || info.applicationInfo.banner != 0
+            !hasArtwork && pkg !in stockHomes && pkg !in SYSTEM_TILES &&
+                !CustomIcons.has(pkg) && !IconLibrary.uses(pkg)
+        }
+
         val byCategory = HashMap<String, SystemTile>()
         for ((category, tile) in SYSTEM_CATEGORIES) {
             pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(category), 0)
