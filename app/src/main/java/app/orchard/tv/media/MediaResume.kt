@@ -40,6 +40,9 @@ object MediaResume {
 
     private const val PREFS = "media_resume"
     private var restored = false
+    // Playback position is checkpointed to disk, not written on every MediaSession poll.
+    private var lastPersistAt = 0L
+    private const val POSITION_PERSIST_INTERVAL_MS = 30_000L
     private val lastSeen = HashMap<String, Long>()
     private val lastSeenWall = HashMap<String, Long>()
     private val lastPosition = HashMap<String, Long>()
@@ -141,14 +144,25 @@ object MediaResume {
             }
 
             val old = previous[key]
-            val rawArtwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
-                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-                ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-                ?: continue
-            val artwork = old?.takeIf { it.token == controller.sessionToken }?.artwork
-                ?: Bitmap.createScaledBitmap(rawArtwork, minOf(rawArtwork.width, 720),
-                    (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1), true)
-            found[key] = MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration, controller.sessionActivity)
+            // A stable session usually republishes the same metadata every poll. Reuse its tile
+            // and bitmap instead of decoding/scaling artwork and invalidating Home's app list.
+            val unchanged = old != null && old.token == controller.sessionToken &&
+                old.title == title && old.durationMs == duration &&
+                old.sessionActivity == controller.sessionActivity
+            val item = if (unchanged) old!! else {
+                val rawArtwork = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                    ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                    ?: continue
+                val artwork = Bitmap.createScaledBitmap(
+                    rawArtwork,
+                    minOf(rawArtwork.width, 720),
+                    (rawArtwork.height.toFloat() * minOf(rawArtwork.width, 720) / rawArtwork.width).toInt().coerceAtLeast(1),
+                    true,
+                )
+                MediaResumeItem(key, packageName, title, controller.sessionToken, artwork, duration, controller.sessionActivity)
+            }
+            found[key] = item
             lastSeen[key] = now
             lastSeenWall[key] = wallNow
             lastPosition[key] = position.coerceAtLeast(0L)
@@ -176,8 +190,15 @@ object MediaResume {
                 controllers.remove(item.key)
             }
         }
-        items = found.values.toList()
-        persist(context, items)
+        val nextItems = found.values.toList()
+        val snapshotChanged = nextItems != items
+        // Home only needs a new Compose state when a video tile actually changes. Position-only
+        // updates stay in the small in-memory checkpoint and do not rearrange/rebuild the ribbon.
+        if (snapshotChanged) items = nextItems
+        if (snapshotChanged || now - lastPersistAt >= POSITION_PERSIST_INTERVAL_MS) {
+            persist(context, nextItems)
+            lastPersistAt = now
+        }
     }
 
     /**
