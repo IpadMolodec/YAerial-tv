@@ -231,7 +231,7 @@ internal fun YaerialStoreLanding(modifier: Modifier = Modifier, contentStartInse
             ),
             listOf(
                 StoreApp("Кинопоиск Mod", "Версия 2.277.3-4. Неофициальный APK из темы 4PDA.", "4PDA · прямая ссылка на APK", "https://4pda.to/forum/dl/post/36675844/Kinopoisk_TV_2.277.3-4_Mod.apk", "kinopoisk-tv-2.277.3-4-mod.apk", 0, "КИНОПОИСК MOD", Color(0xFFB58A32)),
-                StoreApp("VK Видео Mod", "Версия 2.115.1.942. Неофициальный APK из темы сообщества.", "4PDA · прямая ссылка на APK", "https://4pda.to/forum/dl/post/36757009/VKVideos_2.115.1.942_videos.ru.apk", "vk-videos-2.115.1.942.apk", 0, "VK VIDEO MOD", Color(0xFF2787F5)),
+                StoreApp("VK Видео Mod", "Версия 2.115.1.942. Требуется Android 9.0+. Управление с пульта, клавиатуры, мыши и сенсорного экрана. Неофициальная модификация.", "4PDA · Android 9.0+", "https://4pda.to/forum/dl/post/36757009/VKVideos_2.115.1.942_videos.ru.apk", "vk-videos-2.115.1.942.apk", 0, "VK VIDEO MOD", Color(0xFF2787F5)),
                 StoreApp("Ру-тубыч", "SmartRuTube beta 1.0.1037. Неофициальный APK из сообщества.", "4PDA · прямая ссылка на APK", "https://4pda.to/forum/dl/post/36765353/SmartRuTube_beta_1.0.1037_universal.apk", "smart-rutube-beta-1.0.1037.apk", 0, "РУ-ТУБЫЧ", Color(0xFFEF3939)),
             ),
         )
