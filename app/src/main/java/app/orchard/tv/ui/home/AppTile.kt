@@ -493,8 +493,8 @@ fun AppTile(
                         art.fore?.let { fore ->
                             val at = art.foreAt
                             // Parallax: the logo travels further than the plate when the tile leans.
-                            val px = if (lite) 0f else leanY.value / 7f * pw * 0.035f
-                            val py = if (lite) 0f else -leanX.value / 7f * ph * 0.035f
+                            val px = if (AerialSettings.reduceParallax) 0f else leanY.value / 7f * pw * 0.035f
+                            val py = if (AerialSettings.reduceParallax) 0f else -leanX.value / 7f * ph * 0.035f
                             drawImage(
                                 fore,
                                 dstOffset = IntOffset((at.left * pw + px).roundToInt(), (at.top * ph + py).roundToInt()),
