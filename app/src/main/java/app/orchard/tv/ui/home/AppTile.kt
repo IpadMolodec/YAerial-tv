@@ -179,7 +179,6 @@ fun AppTile(
     val reduced = LocalReducedMotion.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
-    val customShape = false
     // Keep corner proportions tied to tile height: the 16:9 tile and square tile
     // get the same visual softness, while a circle uses its exact half-width radius.
     val tileCorner = if (tileShape == AppTileShape.Circle) minOf(width, height) / 2
