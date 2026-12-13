@@ -99,7 +99,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.orchard.tv.R
 import app.orchard.tv.settings.AerialSettings
-import app.orchard.tv.settings.ClockHours
+import app.orchard.tv.settings.ClockHours\nimport app.orchard.tv.settings.ClockStyle\nimport kotlin.math.cos\nimport kotlin.math.sin\nimport kotlin.math.PI
 import app.orchard.tv.wallpaper.Images
 import app.orchard.tv.system.NetKind
 import app.orchard.tv.system.NetworkStatus
@@ -708,15 +708,30 @@ fun ShelfClock(
         val context = LocalContext.current
         val softDigits = remember { DiagLog.softClock(context) }
         var timeLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
-        BasicText(
-            timeText(now),
-            style = Type.Clock.copy(shadow = shadow),
-            modifier = Modifier.padding(top = 16.dp)
-                .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift)
-                .capBox(Type.Clock.fontSize)
-                .then(if (softDigits) Modifier.softwareText({ timeLayout }, toSaver) else Modifier),
-            onTextLayout = { timeLayout = it },
-        )
+        when (AerialSettings.clockStyle) {
+            ClockStyle.Classic -> BasicText(
+                timeText(now),
+                style = Type.Clock.copy(shadow = shadow),
+                modifier = Modifier.padding(top = 16.dp)
+                    .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift)
+                    .capBox(Type.Clock.fontSize)
+                    .then(if (softDigits) Modifier.softwareText({ timeLayout }, toSaver) else Modifier),
+                onTextLayout = { timeLayout = it },
+            )
+            ClockStyle.Pixel -> BasicText(
+                pixelTime(now),
+                style = Type.Clock.copy(shadow = shadow),
+                modifier = Modifier.padding(top = 16.dp)
+                    .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift)
+                    .capBox(Type.Clock.fontSize),
+            )
+            ClockStyle.Dial -> AnalogClock(
+                modifier = Modifier.padding(top = 18.dp)
+                    .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift)
+                    .size(116.dp),
+                now = now,
+            )
+        }
         val atMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         Weather.shown(atMs)?.takeIf { AerialSettings.showWeather }?.let { w ->
             val place = Weather.place?.takeIf { it.length <= 12 }
@@ -829,6 +844,45 @@ private fun Modifier.capBox(fontSize: TextUnit) = layout { measurable, constrain
     layout(p.width, baseline - top) { p.place(0, -top) }
 }
 
+private fun pixelTime(now: LocalDateTime) = buildAnnotatedString {
+    val value = timeText(now)
+    val split = value.indexOf(':').takeIf { it > 0 } ?: (value.length / 2)
+    withStyle(SpanStyle(color = Color(0xFF9FE8E2), fontWeight = FontWeight.Bold)) { append(value.substring(0, split)) }
+    if (split < value.length) {
+        withStyle(SpanStyle(color = Color.White.copy(alpha = 0.78f), fontWeight = FontWeight.Light)) { append(":") }
+        withStyle(SpanStyle(color = Color(0xFFC9B7FF), fontWeight = FontWeight.Bold)) { append(value.substring(split + 1)) }
+    }
+}
+
+/** A quiet, high-contrast dial with twelve marks and two hands. */
+@Composable
+private fun AnalogClock(now: LocalDateTime, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val c = center
+        val radius = size.minDimension * 0.46f
+        drawCircle(Color.White.copy(alpha = 0.12f), radius = radius, center = c)
+        drawCircle(Color.White.copy(alpha = 0.78f), radius = radius, center = c, style = Stroke(width = size.minDimension * 0.018f))
+        for (i in 0 until 12) {
+            val angle = (i * 30.0 - 90.0) * PI / 180.0
+            val outer = radius * 0.86f
+            val inner = radius * if (i % 3 == 0) 0.68f else 0.76f
+            val start = Offset(c.x + cos(angle).toFloat() * inner, c.y + sin(angle).toFloat() * inner)
+            val end = Offset(c.x + cos(angle).toFloat() * outer, c.y + sin(angle).toFloat() * outer)
+            drawLine(Color.White.copy(alpha = if (i % 3 == 0) 0.95f else 0.58f), start, end, strokeWidth = if (i % 3 == 0) 2.4.dp.toPx() else 1.4.dp.toPx())
+        }
+        val minute = now.minute + now.second / 60f
+        val hour = (now.hour % 12) + minute / 60f
+        fun hand(value: Float, max: Float, length: Float, width: Float, color: Color) {
+            val angle = (value / max * 360.0 - 90.0) * PI / 180.0
+            val end = Offset(c.x + cos(angle).toFloat() * radius * length, c.y + sin(angle).toFloat() * radius * length)
+            drawLine(color, c, end, strokeWidth = width.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+        }
+        hand(hour, 12f, 0.48f, 3.2f, Color.White)
+        hand(minute, 60f, 0.72f, 2.0f, Color(0xFF9FE8E2))
+        drawCircle(Color(0xFFC9B7FF), radius = size.minDimension * 0.035f, center = c)
+    }
+}
+
 private fun conditionName(kind: WeatherKind): Int = when (kind) {
     WeatherKind.Clear -> R.string.weather_clear
     WeatherKind.PartlyCloudy -> R.string.weather_partly_cloudy
@@ -855,10 +909,20 @@ fun CornerClock(now: LocalDateTime, modifier: Modifier = Modifier, toSaver: () -
         compositingStrategy = CompositingStrategy.ModulateAlpha
     }
     Row(modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            timeText(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
-            modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
-        )
+        when (AerialSettings.clockStyle) {
+            ClockStyle.Classic -> BasicText(
+                timeText(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
+                modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
+            )
+            ClockStyle.Pixel -> BasicText(
+                pixelTime(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
+                modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
+            )
+            ClockStyle.Dial -> AnalogClock(
+                now = now,
+                modifier = Modifier.size(30.dp).toSaverClock(toSaver, Type.Title.fontSize, 0.dp, drift),
+            )
+        }
         val atMs = now.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         Weather.shown(atMs)?.takeIf { AerialSettings.showWeather }?.let { w ->
             GlyphIcon(glyphFor(w), dim, 18.dp, aside.padding(start = 16.dp, end = 6.dp))

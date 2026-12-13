@@ -80,6 +80,14 @@ enum class Effects(val key: String) {
  * unset setting means the locale's habit, and zh_CN's is 12-hour, which TV clocks here never show
  * (TCL 65S515D, issue #15).
  */
+enum class ClockStyle(val key: String) {
+    Classic("classic"), Pixel("pixel"), Dial("dial");
+
+    companion object {
+        fun of(key: String?) = entries.firstOrNull { it.key == key } ?: Classic
+    }
+}
+
 enum class ClockHours(val key: String) {
     System("system"), H24("24"), H12("12");
 
@@ -185,7 +193,7 @@ object AerialSettings {
     var clockRight by mutableStateOf(false); private set
 
     /** The date and weather over a big clock above the top row, instead of one small line in the corner. */
-    var largeClock by mutableStateOf(false); private set
+    var largeClock by mutableStateOf(false); private set\n    var clockStyle by mutableStateOf(ClockStyle.Classic); private set
 
     /**
      * How often "My Photos, in turn" moves to the next photo, in minutes; a day (1440) unless the
@@ -293,7 +301,7 @@ object AerialSettings {
         chosenColumns = prefs.getInt("home_columns", DEFAULT_HOME_COLUMNS).takeIf { it in HOME_COLUMNS } ?: DEFAULT_HOME_COLUMNS
         chosenAppShape = AppTileShape.of(prefs.getString("app_shape", null))
         clockRight = prefs.getBoolean("clock_right", false)
-        largeClock = prefs.getBoolean("large_clock", false)
+        largeClock = prefs.getBoolean("large_clock", false)\n        clockStyle = ClockStyle.of(prefs.getString("clock_style", null))
         clockHours = ClockHours.of(prefs.getString("clock_hours", null))
         homeLocked = prefs.getBoolean("home_locked", false)
         photoMinutes = prefs.getInt("photo_minutes", DAY_MINUTES).takeIf { it in PHOTO_MINUTES } ?: DAY_MINUTES
@@ -408,6 +416,11 @@ object AerialSettings {
     fun chooseClockRight(on: Boolean) {
         clockRight = on
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean("clock_right", on) }
+    }
+
+    fun chooseClockStyle(style: ClockStyle) {
+        clockStyle = style
+        app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putString("clock_style", style.key) }
     }
 
     fun chooseLargeClock(on: Boolean) {

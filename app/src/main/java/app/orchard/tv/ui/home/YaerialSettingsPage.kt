@@ -29,7 +29,7 @@ import app.orchard.tv.settings.AerialSettings
 import app.orchard.tv.settings.AppTileShape
 import app.orchard.tv.settings.AppNamesMode
 import app.orchard.tv.settings.Effects
-import app.orchard.tv.settings.FocusStyle
+import app.orchard.tv.settings.FocusStyle\nimport app.orchard.tv.settings.ClockStyle
 import app.orchard.tv.ui.components.Pressable
 import app.orchard.tv.ui.theme.Glyph
 import app.orchard.tv.ui.theme.GlyphIcon
