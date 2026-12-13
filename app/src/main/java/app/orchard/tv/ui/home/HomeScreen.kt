@@ -948,6 +948,13 @@ fun HomeScreen(
                                     } else Modifier,
                                 ),
                             rowEnd = index % columns == columns - 1 || index == apps.lastIndex,
+                            loopLeftEdge = AerialSettings.infiniteHomeRow && index % columns == 0,
+                            loopRightEdge = AerialSettings.infiniteHomeRow && (index % columns == columns - 1 || index == apps.lastIndex),
+                            onHorizontalEdge = { toRight ->
+                                val rowStart = (index / columns) * columns
+                                val rowEnd = minOf(rowStart + columns - 1, apps.lastIndex)
+                                focusApp(if (toRight) rowStart else rowEnd)
+                            },
                             // On the glass plate only with every name shown (an earlier build showed
                             // the focused one alone there, but it sat oddly on the glass).
                             showName = plate == null || index >= columns * metrics.shelfRows || plateNames,

@@ -166,6 +166,10 @@ fun AppTile(
     modifier: Modifier = Modifier,
     /** Last tile of its row: Right stops here instead of finding the status pill above (#211). */
     rowEnd: Boolean = false,
+    /** Wrap to the opposite end of this row when the horizontal edge is reached. */
+    loopLeftEdge: Boolean = false,
+    loopRightEdge: Boolean = false,
+    onHorizontalEdge: ((Boolean) -> Unit)? = null,
     /** False on the glass plate: the top row shows no names there, as on tvOS 26. */
     showName: Boolean = true,
     /** The name sits on the glass plate, which ends just under it: it does not step down past the focus frame. */
@@ -326,6 +330,14 @@ fun AppTile(
                         else -> null
                     }
                     if (dir != null) {
+                        if (down && e.nativeKeyEvent.repeatCount == 0 && dir == FocusDirection.Left && loopLeftEdge && onHorizontalEdge != null) {
+                            onHorizontalEdge.invoke(false)
+                            return@onKeyEvent true
+                        }
+                        if (down && e.nativeKeyEvent.repeatCount == 0 && dir == FocusDirection.Right && loopRightEdge && onHorizontalEdge != null) {
+                            onHorizontalEdge.invoke(true)
+                            return@onKeyEvent true
+                        }
                         // A held key repeats: the wall is told once, on the first press, or the tile
                         // stayed pushed and leaning and the limit sound ran on while the key was held.
                         if (down && !focusManager.moveFocus(dir) && e.nativeKeyEvent.repeatCount == 0) {
