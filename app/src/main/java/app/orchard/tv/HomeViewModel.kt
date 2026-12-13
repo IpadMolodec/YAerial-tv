@@ -450,7 +450,10 @@ class HomeViewModel(app: Application) : AndroidViewModel(app) {
             Restricted.active -> Restricted.allowed.mapNotNull { key -> kidsCandidates.firstOrNull { it.key == key } }
             else -> AerialSettings.previewApps.takeIf { it > 0 }?.let { arrangement.home.take(it) } ?: arrangement.home
         }
-        val nextApps = if (Restricted.active || MediaResume.items.isEmpty()) homeApps else {
+        val nextApps = if (Restricted.active || MediaResume.items.isEmpty()) {
+            if (MediaResume.items.isEmpty()) mediaTileCache.clear()
+            homeApps
+        } else {
             val activeMediaKeys = MediaResume.items.mapTo(HashSet()) { it.key }
             mediaTileCache.keys.retainAll(activeMediaKeys)
             val mediaTiles = MediaResume.items.mapNotNull { item ->
