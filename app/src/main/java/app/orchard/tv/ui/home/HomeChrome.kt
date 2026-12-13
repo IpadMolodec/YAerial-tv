@@ -722,12 +722,12 @@ fun ShelfClock(
                     .then(if (softDigits) Modifier.softwareText({ timeLayout }, toSaver) else Modifier),
                 onTextLayout = { timeLayout = it },
             )
-            ClockStyle.Pixel -> BasicText(
-                pixelTime(now),
-                style = Type.Clock.copy(shadow = shadow),
+            ClockStyle.Pixel -> PixelClock(
+                now = now,
+                large = true,
                 modifier = Modifier.padding(top = 16.dp)
-                    .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift)
-                    .capBox(Type.Clock.fontSize),
+                    .toSaverClock(toSaver, Type.Clock.fontSize, 0.dp, drift),
+                shadow = shadow,
             )
             ClockStyle.Dial -> AnalogClock(
                 modifier = Modifier.padding(top = 18.dp)
@@ -849,13 +849,42 @@ private fun Modifier.capBox(fontSize: TextUnit) = layout { measurable, constrain
 }
 
 @Composable
-private fun pixelTime(now: LocalDateTime) = buildAnnotatedString {
+private fun PixelClock(
+    now: LocalDateTime,
+    large: Boolean,
+    modifier: Modifier = Modifier,
+    shadow: Shadow,
+) {
     val value = timeText(now)
     val split = value.indexOf(':').takeIf { it > 0 } ?: (value.length / 2)
-    withStyle(SpanStyle(color = Color(0xFF9FE8E2), fontWeight = FontWeight.Bold)) { append(value.substring(0, split)) }
-    if (split < value.length) {
-        withStyle(SpanStyle(color = Color.White.copy(alpha = 0.78f), fontWeight = FontWeight.Light)) { append(":") }
-        withStyle(SpanStyle(color = Color(0xFFC9B7FF), fontWeight = FontWeight.Bold)) { append(value.substring(split + 1)) }
+    val hour = value.substring(0, split)
+    val minute = value.substring((split + 1).coerceAtMost(value.length))
+    val font = if (large) Type.Clock else Type.SmallClock.copy(fontSize = Type.Title.fontSize)
+    val horizontal = if (large) 12.dp else 6.dp
+    val vertical = if (large) 5.dp else 3.dp
+    val corner = if (large) 18.dp else 10.dp
+    val gap = if (large) 7.dp else 4.dp
+
+    @Composable
+    fun Segment(text: String, foreground: Color, surface: Color) {
+        BasicText(
+            text,
+            style = font.copy(color = foreground, fontWeight = FontWeight.Bold, shadow = shadow),
+            modifier = Modifier
+                .drawBehind {
+                    drawRoundRect(
+                        color = surface,
+                        cornerRadius = CornerRadius(corner.toPx(), corner.toPx()),
+                    )
+                }
+                .padding(horizontal = horizontal, vertical = vertical),
+        )
+    }
+
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
+        Segment(hour, Color(0xFFB9F4EF), Color(0xFF1C6C70).copy(alpha = 0.72f))
+        BasicText(":", style = font.copy(color = Color.White.copy(alpha = 0.82f), fontWeight = FontWeight.Light, shadow = shadow))
+        Segment(minute, Color(0xFFE0D2FF), Color(0xFF62518B).copy(alpha = 0.76f))
     }
 }
 
@@ -919,9 +948,11 @@ fun CornerClock(now: LocalDateTime, modifier: Modifier = Modifier, toSaver: () -
                 timeText(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
                 modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
             )
-            ClockStyle.Pixel -> BasicText(
-                pixelTime(now), style = Type.SmallClock.copy(fontSize = Type.Title.fontSize, color = dim, shadow = shadow),
+            ClockStyle.Pixel -> PixelClock(
+                now = now,
+                large = false,
                 modifier = Modifier.toSaverClock(toSaver, Type.Title.fontSize, Type.Title.fontSize.value.dp * CAP_TOP, drift),
+                shadow = shadow,
             )
             ClockStyle.Dial -> AnalogClock(
                 now = now,

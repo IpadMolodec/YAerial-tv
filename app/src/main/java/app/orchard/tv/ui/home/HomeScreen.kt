@@ -367,7 +367,7 @@ fun HomeScreen(
     val focusedIndex = apps.indexOfFirst { it.key == focusedKey }
     val columns = AerialSettings.homeColumns
     val appShape = AerialSettings.appShape
-    // Home is a single horizontal ribbon: app position never creates another vertical row.
+    // Home is two horizontal shelves; each shelf scrolls independently.
     // Kids mode's lock covers Home: nothing under it takes focus.
     val kidsLock = if (Restricted.active) Restricted.lock else null
     val gridEnabled = overlay == Overlay.None && kidsLock == null && yaerialPage == 0
@@ -571,15 +571,7 @@ fun HomeScreen(
             dragged = false
             // Handled even when that is turned off: unhandled, Back would close Home itself.
             if (focusedRow > 0 || scrolled) focusApp(focusedIndex.coerceAtLeast(0) % columns)
-            else if (infiniteHomeRow && AerialSettings.showNavigation) {
-                // An endless ribbon has no edge to use for opening navigation: Back is its entry.
-                navigationHadFocus = false
-                navigationVisible = true
-                scope.launch {
-                    withFrameNanos { }
-                    runCatching { navigationHomeRequester.requestFocus() }
-                }
-            } else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
+            else if (AerialSettings.backStartsScreensaver) onStartScreensaver()
         }
     }
 
@@ -668,7 +660,7 @@ fun HomeScreen(
                 }
             },
     ) {
-        // All installed apps live in one horizontal ribbon; there is no vertical app grid.
+        // Installed apps are split into two independently scrolling horizontal shelves.
         val oneRow = AerialSettings.oneRowHome
         val rows = if (oneRow) 1 else 2
         // In two rows the second is on screen already: down to it stays on the shelf, under the
