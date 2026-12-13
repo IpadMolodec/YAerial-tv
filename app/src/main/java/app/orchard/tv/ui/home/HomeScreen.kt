@@ -1023,92 +1023,93 @@ fun HomeScreen(
         ) {
             YaerialStoreLanding(Modifier.fillMaxSize(), contentStartInset = 148.dp)
         }
-        if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active) {
-            if (!navigationVisible) {
-                Box(
-                    Modifier.align(Alignment.CenterStart)
-                        .width(28.dp)
-                        .fillMaxHeight()
-                        .pointerInput(navigationVisible) {
-                            var dragDistance = 0f
-                            detectHorizontalDragGestures(
-                                onHorizontalDrag = { change, amount ->
-                                    dragDistance += amount
-                                    if (dragDistance > 42.dp.toPx()) {
-                                        navigationHadFocus = false
-                                        navigationVisible = true
-                                        change.consume()
-                                    }
-                                },
-                                onDragEnd = { dragDistance = 0f },
-                                onDragCancel = { dragDistance = 0f },
-                            )
-                        },
-                )
-            }
-            AnimatedVisibility(
-                visible = navigationVisible,
-                enter = fadeIn(tween(400, easing = Motion.EaseOut)) + slideInHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
-                exit = fadeOut(tween(400, easing = Motion.EaseOut)) + slideOutHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
-                modifier = Modifier.fillMaxSize(),
+        if (overlay == Overlay.None && !vm.screensaverVisible && kidsLock == null && !Restricted.active && !navigationVisible) {
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .width(28.dp)
+                    .fillMaxHeight()
+                    .pointerInput(navigationVisible) {
+                        var dragDistance = 0f
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, amount ->
+                                dragDistance += amount
+                                if (dragDistance > 42.dp.toPx()) {
+                                    navigationHadFocus = false
+                                    navigationVisible = true
+                                    change.consume()
+                                }
+                            },
+                            onDragEnd = { dragDistance = 0f },
+                            onDragCancel = { dragDistance = 0f },
+                        )
+                    },
+            )
+        }
+        // Keep this transition composed while another overlay opens. Previously the parent
+        // condition removed the rail immediately, bypassing its 400 ms exit animation.
+        AnimatedVisibility(
+            visible = navigationVisible && overlay == Overlay.None && !vm.screensaverVisible &&
+                kidsLock == null && !Restricted.active,
+            enter = fadeIn(tween(400, easing = Motion.EaseOut)) +
+                slideInHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
+            exit = fadeOut(tween(400, easing = Motion.EaseOut)) +
+                slideOutHorizontally(tween(400, easing = Motion.EaseOut)) { -it },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Box(
+                Modifier.fillMaxSize()
+                    .onFocusChanged {
+                        navigationHasFocus = it.hasFocus
+                        if (it.hasFocus) navigationHadFocus = true
+                    }
+                    .pointerInput(navigationVisible) {
+                        var dragDistance = 0f
+                        detectHorizontalDragGestures(
+                            onHorizontalDrag = { change, amount ->
+                                dragDistance += amount
+                                if (dragDistance < -42.dp.toPx()) {
+                                    navigationVisible = false
+                                    change.consume()
+                                }
+                            },
+                            onDragEnd = { dragDistance = 0f },
+                            onDragCancel = { dragDistance = 0f },
+                        )
+                    },
             ) {
                 Box(
-                    Modifier.fillMaxSize()
-                        .onFocusChanged {
-                            navigationHasFocus = it.hasFocus
-                            if (it.hasFocus) navigationHadFocus = true
-                        }
-                        .pointerInput(navigationVisible) {
-                            var dragDistance = 0f
-                            detectHorizontalDragGestures(
-                                onHorizontalDrag = { change, amount ->
-                                    dragDistance += amount
-                                    if (dragDistance < -42.dp.toPx()) {
-                                        navigationVisible = false
-                                        change.consume()
-                                    }
-                                },
-                                onDragEnd = { dragDistance = 0f },
-                                onDragCancel = { dragDistance = 0f },
-                            )
-                        },
-                ) {
-                    Box(
-                        Modifier.align(Alignment.CenterStart)
-                            .fillMaxWidth(0.25f)
-                            .fillMaxHeight()
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(
-                                        Color.Black.copy(alpha = 0.88f),
-                                        Color.Black.copy(alpha = 0.58f),
-                                        Color.Transparent,
-                                    )
+                    Modifier.align(Alignment.CenterStart)
+                        .fillMaxWidth(0.25f)
+                        .fillMaxHeight()
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    Color.Black.copy(alpha = 0.88f),
+                                    Color.Black.copy(alpha = 0.58f),
+                                    Color.Transparent,
                                 )
                             )
-                    )
-                    Box(
-                        Modifier.align(Alignment.CenterStart).padding(start = 12.dp)
-                    ) {
-                        YaerialNavigationRail(
-                            selected = yaerialPage,
-                            homeFocusRequester = navigationHomeRequester,
-                            onSelect = { page ->
-                                when (page) {
-                                    2 -> {
-                                        yaerialPage = 2
-                                        vm.overlay = Overlay.Wallpaper()
-                                    }
-                                    3 -> {
-                                        yaerialPage = 0
-                                        vm.overlay = Overlay.Wallpaper()
-                                    }
-                                    else -> yaerialPage = page
-                                }
-                                navigationVisible = false
-                            },
                         )
-                    }
+                )
+                Box(Modifier.align(Alignment.CenterStart).padding(start = 12.dp)) {
+                    YaerialNavigationRail(
+                        selected = yaerialPage,
+                        homeFocusRequester = navigationHomeRequester,
+                        onSelect = { page ->
+                            when (page) {
+                                2 -> {
+                                    yaerialPage = 2
+                                    vm.overlay = Overlay.Wallpaper()
+                                }
+                                3 -> {
+                                    yaerialPage = 0
+                                    vm.overlay = Overlay.Wallpaper()
+                                }
+                                else -> yaerialPage = page
+                            }
+                            navigationVisible = false
+                        },
+                    )
                 }
             }
         }
