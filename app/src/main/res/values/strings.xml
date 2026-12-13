@@ -175,7 +175,9 @@
     <string name="st_effects">Effects</string>
     <string name="st_effects_auto">Auto</string>
     <string name="st_effects_full">Full</string>
+    <string name="st_effects_balanced">Balanced</string>
     <string name="st_effects_lite">Lite</string>
+    <string name="st_effects_balanced_hint">Keeps glass panels and tile sheen, but disables parallax for smoother navigation on mid-range TVs.</string>
     <string name="st_effects_hint">Lite draws plain panels and the selected app without its sheen, and keeps the screen at 60 Hz: for TVs that stutter.</string>
     <string name="st_effects_auto_lite_hint">This TV has little memory or an older Android, so Auto uses Lite.</string>
     <string name="cc_inputs_settings">Input Settings</string>
