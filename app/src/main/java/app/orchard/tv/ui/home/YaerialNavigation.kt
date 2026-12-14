@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +52,12 @@ internal fun YaerialNavigationRail(
             focusRequester = homeFocusRequester,
         )
         YaerialNavigationItem(
+            label = "Виджеты",
+            glyph = Glyph.Info,
+            selected = selected == 1,
+            onClick = { onSelect(1) },
+        )
+        YaerialNavigationItem(
             label = "Персонализация",
             glyph = Glyph.Sun,
             selected = selected == 2,
@@ -93,7 +98,6 @@ private fun YaerialNavigationItem(
             modifier = Modifier.fillMaxSize()
                 .clip(RoundedCornerShape(18.dp))
                 .background(backgroundColor)
-                .then(if (state.focused) Modifier.border(2.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(18.dp)) else Modifier)
                 .padding(vertical = 9.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
