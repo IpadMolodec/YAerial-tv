@@ -119,11 +119,13 @@ internal fun YaerialSettingsPage(modifier: Modifier = Modifier, contentStartInse
                 ActionCard("Анимации", when (AerialSettings.effects) {
                     Effects.Auto -> "Автоматически"
                     Effects.Full -> "Максимум"
+                    Effects.Balanced -> "Сбалансированные"
                     Effects.Lite -> "Лёгкие"
                 }, Glyph.Sun, Modifier.weight(1f)) {
                     AerialSettings.chooseEffects(when (AerialSettings.effects) {
                         Effects.Auto -> Effects.Full
-                        Effects.Full -> Effects.Lite
+                        Effects.Full -> Effects.Balanced
+                        Effects.Balanced -> Effects.Lite
                         Effects.Lite -> Effects.Auto
                     })
                 }

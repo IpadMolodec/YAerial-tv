@@ -635,7 +635,6 @@ private fun WallpaperCard(wp: Wallpaper, focusRequester: FocusRequester?, onFocu
 
 
 @Composable
-@Composable
 private fun SectionTitle(title: Int) {
     BasicText(stringResource(title), style = Type.Headline, modifier = Modifier.padding(start = 4.dp))
     Spacer(Modifier.height(10.dp))
