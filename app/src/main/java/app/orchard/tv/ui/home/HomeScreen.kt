@@ -1087,6 +1087,10 @@ fun HomeScreen(
                         homeFocusRequester = navigationHomeRequester,
                         onSelect = { page ->
                             when (page) {
+                                1 -> {
+                                    yaerialPage = 1
+                                    vm.overlay = Overlay.None
+                                }
                                 2 -> {
                                     yaerialPage = 2
                                     vm.overlay = Overlay.Wallpaper()
@@ -1378,5 +1382,9 @@ fun HomeScreen(
                 else -> null
             },
         )
+
+        if (yaerialPage == 1 && overlay == Overlay.None && !vm.screensaverVisible) {
+            WidgetsPage(Modifier.fillMaxSize())
+        }
     }
 }
