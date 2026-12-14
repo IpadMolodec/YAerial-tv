@@ -8,6 +8,7 @@ on:
       - yaerial-foundation
       - yaerial-v0.3.0-dev
       - yaerial-v0.4.0-work
+      - yaerial-widgets
     paths:
       - 'app/**'
       - 'gradle/**'
