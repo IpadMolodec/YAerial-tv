@@ -313,7 +313,7 @@ fun AppTile(
                     // screensaver entries: 49 janky frames with the buffers, 27 without). The logo
                     // over the plate lets a little of it through meanwhile, unseen in a fade that short.
                     compositingStrategy = CompositingStrategy.ModulateAlpha
-                    zoom(scale)
+                    zoom(scale + focusPulse.value)
                     rotationY = leanY.value
                     rotationX = leanX.value
                     rotationZ = wobble?.value ?: 0f
