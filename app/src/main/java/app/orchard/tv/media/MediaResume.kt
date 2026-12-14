@@ -10,6 +10,8 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import java.io.File
 import java.io.FileOutputStream
@@ -49,7 +51,10 @@ object MediaResume {
     )
 
     private const val PREFS = "media_resume"
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var restored = false
+    private var restoring = false
+    private var pendingRefresh: Pair<Context, ComponentName>? = null
     // Playback position is checkpointed to disk, not written on every MediaSession poll.
     private var lastPersistAt = 0L
     private const val POSITION_PERSIST_INTERVAL_MS = 30_000L
@@ -61,28 +66,48 @@ object MediaResume {
     var items by mutableStateOf<List<MediaResumeItem>>(emptyList())
         private set
 
-    /** Restore cached video tiles even when the player has not published a live session yet. */
+    /** Restore cached video tiles without making the Home or notification-listener main thread decode images. */
     fun restore(context: Context) {
-        if (restored) return
-        restored = true
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val now = SystemClock.elapsedRealtime()
-        val wallNow = System.currentTimeMillis()
-        val restoredItems = prefs.getStringSet("keys", emptySet()).orEmpty().mapNotNull { key ->
-            val id = key.hashCode().toString()
-            val savedAt = prefs.getLong("$id.updated", 0L)
-            if (savedAt <= 0L || wallNow - savedAt > KEEP_MS) return@mapNotNull null
-            val artworkFile = File(context.filesDir, "media-resume-$id.jpg")
-            val bitmap = BitmapFactory.decodeFile(artworkFile.absolutePath) ?: return@mapNotNull null
-            val packageName = prefs.getString("$id.package", null) ?: return@mapNotNull null
-            val title = prefs.getString("$id.title", null) ?: return@mapNotNull null
-            val duration = prefs.getLong("$id.duration", 0L)
-            lastSeen[key] = now
-            lastSeenWall[key] = savedAt
-            lastPosition[key] = prefs.getLong("$id.position", 0L)
-            MediaResumeItem(key, packageName, title, null, bitmap, duration, null)
+        if (restored || restoring) return
+        restoring = true
+        val app = context.applicationContext
+        diskWriter.execute {
+            val now = SystemClock.elapsedRealtime()
+            val wallNow = System.currentTimeMillis()
+            val restoredSeen = HashMap<String, Long>()
+            val restoredWall = HashMap<String, Long>()
+            val restoredPosition = HashMap<String, Long>()
+            val restoredItems = runCatching {
+                val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                prefs.getStringSet("keys", emptySet()).orEmpty().mapNotNull { key ->
+                    val id = key.hashCode().toString()
+                    val savedAt = prefs.getLong("$id.updated", 0L)
+                    if (savedAt <= 0L || wallNow - savedAt > KEEP_MS) return@mapNotNull null
+                    val artworkFile = File(app.filesDir, "media-resume-$id.jpg")
+                    val bitmap = BitmapFactory.decodeFile(artworkFile.absolutePath) ?: return@mapNotNull null
+                    val packageName = prefs.getString("$id.package", null) ?: return@mapNotNull null
+                    val title = prefs.getString("$id.title", null) ?: return@mapNotNull null
+                    val duration = prefs.getLong("$id.duration", 0L)
+                    restoredSeen[key] = now
+                    restoredWall[key] = savedAt
+                    restoredPosition[key] = prefs.getLong("$id.position", 0L)
+                    MediaResumeItem(key, packageName, title, null, bitmap, duration, null)
+                }
+            }.getOrDefault(emptyList())
+
+            mainHandler.post {
+                lastSeen.putAll(restoredSeen)
+                lastSeenWall.putAll(restoredWall)
+                lastPosition.putAll(restoredPosition)
+                items = restoredItems
+                restored = true
+                restoring = false
+                pendingRefresh?.let { (pendingContext, listener) ->
+                    pendingRefresh = null
+                    refresh(pendingContext, listener)
+                }
+            }
         }
-        items = restoredItems
     }
 
     private fun persist(
@@ -123,7 +148,11 @@ object MediaResume {
 
     /** Safe to call when notification-listener access has not been granted. */
     fun refresh(context: Context, listener: ComponentName) {
-        restore(context)
+        if (!restored) {
+            pendingRefresh = context.applicationContext to listener
+            restore(context)
+            return
+        }
         val manager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
             ?: return
         val active = runCatching { manager.getActiveSessions(listener) }.getOrNull() ?: return
