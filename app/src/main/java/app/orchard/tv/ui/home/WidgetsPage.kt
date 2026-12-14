@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.StatFs
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -169,24 +170,44 @@ internal fun WidgetsPage(modifier: Modifier = Modifier) {
                     BasicText("Пока нет виджетов. Нажми «Добавить», чтобы собрать свою панель.",
                         style = Type.Callout.copy(color = Color.White.copy(alpha = 0.7f)))
                 } else {
-                    chosen.chunked(2).forEachIndexed { rowIndex, pair ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            pair.forEach { id ->
-                                val spec = homeWidgetCatalog.first { it.id == id }
-                                WidgetCard(
-                                    spec = spec,
-                                    value = widgetValue(id, context, now),
-                                    wide = id in HomeWidgetStore.wide,
-                                    first = chosen.firstOrNull() == id,
-                                    last = chosen.lastOrNull() == id,
-                                    modifier = Modifier.weight(1f),
-                                    onMoveUp = { HomeWidgetStore.move(id, -1) },
-                                    onMoveDown = { HomeWidgetStore.move(id, 1) },
-                                    onSize = { HomeWidgetStore.toggleSize(id) },
-                                    onRemove = { HomeWidgetStore.remove(id) },
-                                )
+                    var index = 0
+                    while (index < chosen.size) {
+                        val id = chosen[index]
+                        val wide = id in HomeWidgetStore.wide
+                        val nextId = chosen.getOrNull(index + 1)?.takeUnless { it in HomeWidgetStore.wide }
+                        if (wide) {
+                            WidgetCard(
+                                spec = homeWidgetCatalog.first { it.id == id },
+                                value = widgetValue(id, context, now),
+                                wide = true,
+                                first = index == 0,
+                                last = index == chosen.lastIndex,
+                                modifier = Modifier.fillMaxWidth(),
+                                onMoveUp = { HomeWidgetStore.move(id, -1) },
+                                onMoveDown = { HomeWidgetStore.move(id, 1) },
+                                onSize = { HomeWidgetStore.toggleSize(id) },
+                                onRemove = { HomeWidgetStore.remove(id) },
+                            )
+                            index++
+                        } else {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                listOfNotNull(id, nextId).forEach { itemId ->
+                                    WidgetCard(
+                                        spec = homeWidgetCatalog.first { it.id == itemId },
+                                        value = widgetValue(itemId, context, now),
+                                        wide = false,
+                                        first = index == 0 && itemId == id,
+                                        last = chosen.lastOrNull() == itemId,
+                                        modifier = Modifier.weight(1f),
+                                        onMoveUp = { HomeWidgetStore.move(itemId, -1) },
+                                        onMoveDown = { HomeWidgetStore.move(itemId, 1) },
+                                        onSize = { HomeWidgetStore.toggleSize(itemId) },
+                                        onRemove = { HomeWidgetStore.remove(itemId) },
+                                    )
+                                }
+                                if (nextId == null) Spacer(Modifier.weight(1f))
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            index += if (nextId == null) 1 else 2
                         }
                     }
                 }
@@ -287,14 +308,18 @@ private fun widgetValue(id: String, context: Context, now: Long): String = when 
     } ?: "Нет свежих данных"
     "network" -> {
         val cm = context.getSystemService<ConnectivityManager>()
-        val network = cm?.activeNetwork
-        val caps = network?.let { cm.getNetworkCapabilities(it) }
-        when {
-            caps == null -> "Нет подключения"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi подключён"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet подключён"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Мобильная сеть"
-            else -> "Подключено"
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            if (cm?.activeNetworkInfo?.isConnected == true) "Подключено" else "Нет подключения"
+        } else {
+            val network = cm?.activeNetwork
+            val caps = network?.let { cm.getNetworkCapabilities(it) }
+            when {
+                caps == null -> "Нет подключения"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi подключён"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet подключён"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Мобильная сеть"
+                else -> "Подключено"
+            }
         }
     }
     "memory" -> {
