@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -96,15 +97,25 @@ internal fun YaOSHub(
         HubPage.Apps -> apps.filter { it.folder == null }
     }
 
-    Box(
-        Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(24.dp),
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(16.dp),
     ) {
+        val compact = maxWidth < 1000.dp || maxHeight < 600.dp
+        val panelPadding = if (compact) 14.dp else 22.dp
+        val sidebarWidth = if (compact) 156.dp else 190.dp
+        val cardHeight = if (compact) 124.dp else 140.dp
+        val artworkHeight = if (compact) 44.dp else 54.dp
+        val cardColumns = when {
+            maxWidth >= 1500.dp -> 4
+            maxWidth >= 1150.dp -> 3
+            else -> 2
+        }
         Row(
-            Modifier.fillMaxSize().clip(shape).background(panel).border(1.dp, Color.White.copy(alpha = .12f), shape).padding(22.dp),
-            horizontalArrangement = Arrangement.spacedBy(24.dp),
+            Modifier.fillMaxSize().clip(shape).background(panel).border(1.dp, Color.White.copy(alpha = .12f), shape).padding(panelPadding),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 24.dp),
         ) {
             Column(
-                Modifier.width(190.dp).fillMaxHeight().focusGroup().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(12.dp),
+                Modifier.width(sidebarWidth).fillMaxHeight().focusGroup().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(if (compact) 9.dp else 12.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 BasicText("YAERIAL", style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp))
@@ -214,7 +225,7 @@ internal fun YaOSHub(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        available.chunked(2).forEach { rowEntries ->
+                        available.chunked(cardColumns).forEach { rowEntries ->
                             Row(
                                 Modifier.fillMaxWidth().focusGroup(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -222,7 +233,7 @@ internal fun YaOSHub(
                                 rowEntries.forEach { entry ->
                                     Pressable(
                                         onClick = { onLaunch(entry) },
-                                        modifier = Modifier.weight(1f).height(140.dp),
+                                        modifier = Modifier.weight(1f).height(cardHeight),
                                         focusedScale = 1.035f,
                                         focusRequester = if (page != HubPage.Search && entry == available.firstOrNull()) contentFocusRequester else null,
                                         label = context.getString(R.string.hub_open_app, entry.label),
@@ -238,7 +249,7 @@ internal fun YaOSHub(
                                                 bitmap = entry.art.back,
                                                 contentDescription = null,
                                                 contentScale = ContentScale.Crop,
-                                                modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(10.dp)),
+                                                modifier = Modifier.fillMaxWidth().height(artworkHeight).clip(RoundedCornerShape(10.dp)),
                                             )
                                             BasicText(
                                                 entry.label,
