@@ -47,3 +47,30 @@ clear focus scaling, and restrained transitions. Build with the project's existi
 5. Add honest provider-aware Catalog, Kids, and Music views.
 6. Run unit tests, standard/guard release builds, and lint. Do not claim TV compatibility
    until tested on the DEXP device.
+
+## Existing Aerial integration points
+
+The repository already has the data needed for a first native implementation:
+
+- `HomeViewModel.apps` is the arranged Home list, including folders and pinned inputs.
+- `AppCatalog.loaded` is the full discovered launchable-app list. Use it for Apps and Search;
+  do not re-query PackageManager on every navigation change.
+- `HomeViewModel.sources` / `shownSources` are TV inputs, not live TV channels.
+  Convert them with `sourceEntry(context, source)` and launch through the existing
+  `onLaunch` callback. A channel guide requires a separate, real TV provider.
+- `HomeViewModel.kidsCandidates` and `Restricted` are the source of truth for the
+  existing Kids and Elders feature. A new Kids page must not bypass its allow-list or lock.
+- `HomeScreen.kt` owns focus, grid geometry, wallpaper layers, screensaver and overlays.
+  Keep those systems intact; mount navigation as a focused overlay/rail rather than
+  replacing the Home composable.
+- Use `ui/components/Pressable.kt` for remote controls. Ordinary clickable controls
+  can fire on key-up after a long press and conflict with the existing menu behavior.
+
+## First implementation boundary
+
+The first code slice should deliver a real left rail, working Home / Apps / Search /
+TV-input destinations, focus return to the previously focused tile, and Back dismissal.
+Catalog / Music should only surface installed apps that can actually launch; they must
+show an explicit empty state when no matching local provider exists. Kids must reuse the
+existing restriction model. Do not label TV inputs as channels or imply that they stream.
+
