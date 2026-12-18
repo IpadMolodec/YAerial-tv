@@ -182,24 +182,44 @@ internal fun YaOSHub(
                 } else {
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(9.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        available.forEach { entry ->
-                            Pressable(
-                                onClick = { onLaunch(entry) },
-                                modifier = Modifier.fillMaxWidth().height(58.dp),
-                                label = "Открыть ${entry.label}",
-                            ) { state ->
-                                Row(
-                                    Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
-                                        .background(if (state.focused) Color(0xFF39445A) else Color.White.copy(alpha = .055f))
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    BasicText(entry.label, style = TextStyle(color = white, fontSize = 16.sp, fontWeight = if (state.focused) FontWeight.SemiBold else FontWeight.Medium))
-                                    Spacer(Modifier.weight(1f))
-                                    BasicText("Открыть  ›", style = TextStyle(color = muted, fontSize = 12.sp))
+                        available.chunked(2).forEach { rowEntries ->
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                rowEntries.forEach { entry ->
+                                    Pressable(
+                                        onClick = { onLaunch(entry) },
+                                        modifier = Modifier.weight(1f).height(112.dp),
+                                        focusedScale = 1.035f,
+                                        label = "Открыть ${entry.label}",
+                                    ) { state ->
+                                        Column(
+                                            Modifier.fillMaxSize().clip(RoundedCornerShape(15.dp))
+                                                .background(if (state.focused) Color(0xFF39445A) else Color.White.copy(alpha = .065f))
+                                                .border(1.dp, if (state.focused) Color.White.copy(alpha = .28f) else Color.White.copy(alpha = .07f), RoundedCornerShape(15.dp))
+                                                .padding(15.dp),
+                                            verticalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            BasicText(
+                                                entry.label,
+                                                style = TextStyle(color = white, fontSize = 17.sp, fontWeight = if (state.focused) FontWeight.Bold else FontWeight.SemiBold),
+                                            )
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                BasicText(
+                                                    entry.packageName,
+                                                    style = TextStyle(color = muted, fontSize = 10.sp),
+                                                    modifier = Modifier.weight(1f),
+                                                    maxLines = 1,
+                                                )
+                                                BasicText("Открыть  ›", style = TextStyle(color = white.copy(alpha = .8f), fontSize = 12.sp))
+                                            }
+                                        }
+                                    }
                                 }
+                                if (rowEntries.size == 1) Spacer(Modifier.weight(1f))
                             }
                         }
                     }
