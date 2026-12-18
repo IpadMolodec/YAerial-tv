@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
 import app.orchard.tv.ui.components.frozenDisplay
 import app.orchard.tv.ui.components.Pressable
@@ -301,6 +302,7 @@ fun HomeScreen(
     val requesters = remember { HashMap<String, FocusRequester>() }
     fun requester(key: String) = requesters.getOrPut(key) { FocusRequester() }
     val pillRequester = remember { FocusRequester() }
+    val yaHubLauncherFocus = remember { FocusRequester() }
     val appContext = LocalContext.current
     val firmwareInputPanel = remember {
         SystemProbe.tclInputPanel(appContext) != null || SystemProbe.coocaaInputPanel(appContext) ||
@@ -310,6 +312,13 @@ fun HomeScreen(
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var yaHubOpen by remember { mutableStateOf(false) }
+    fun closeYaHub() {
+        yaHubOpen = false
+        scope.launch {
+            withFrameNanos { }
+            runCatching { yaHubLauncherFocus.requestFocus() }
+        }
+    }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -489,7 +498,7 @@ fun HomeScreen(
         }
     }
 
-    BackHandler(enabled = yaHubOpen) { yaHubOpen = false }
+    BackHandler(enabled = yaHubOpen) { closeYaHub() }
 
     BackHandler(enabled = overlay == Overlay.None && moving == null && !yaHubOpen) {
         // tvOS: Back from inside the grid returns to the top row; Back on the top row starts the
@@ -1175,6 +1184,7 @@ fun HomeScreen(
             Pressable(
                 onClick = { yaHubOpen = true },
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 26.dp).width(44.dp).height(44.dp),
+                focusRequester = yaHubLauncherFocus,
                 label = "Открыть меню YAERIAL",
             ) { state ->
                 Box(
@@ -1201,7 +1211,7 @@ fun HomeScreen(
                     yaHubOpen = false
                     onLaunch(entry, null)
                 },
-                onClose = { yaHubOpen = false },
+                onClose = { closeYaHub() },
             )
         }
 

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.focusable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +38,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusGroup
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +50,7 @@ import androidx.compose.ui.zIndex
 import app.orchard.tv.R
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.components.Pressable
+import kotlinx.coroutines.launch
 
 private enum class HubPage(val titleRes: Int, val symbol: String) {
     Home(R.string.hub_home, "⌂"),
@@ -68,6 +73,7 @@ internal fun YaOSHub(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val focusScope = rememberCoroutineScope()
     var page by remember { mutableStateOf(HubPage.Home) }
     var query by remember { mutableStateOf("") }
     val firstDestinationFocus = remember { FocusRequester() }
@@ -246,10 +252,17 @@ internal fun YaOSHub(
                                 rowEntries.forEachIndexed { columnIndex, entry ->
                                     val index = rowIndex * cardColumns + columnIndex
                                     val requester = cardFocusRequesters[index]
+                                    val bringIntoViewRequester = remember(entry.packageName) { BringIntoViewRequester() }
                                     Pressable(
                                         onClick = { onLaunch(entry) },
                                         modifier = Modifier.weight(1f).height(cardHeight)
                                             .focusRequester(requester)
+                                            .bringIntoViewRequester(bringIntoViewRequester)
+                                            .onFocusChanged { focusState ->
+                                                if (focusState.isFocused) {
+                                                    focusScope.launch { bringIntoViewRequester.bringIntoView() }
+                                                }
+                                            }
                                             .focusProperties {
                                                 if (columnIndex > 0) left = cardFocusRequesters[index - 1]
                                                 if (columnIndex < rowEntries.lastIndex) right = cardFocusRequesters[index + 1]
