@@ -210,7 +210,7 @@ internal fun YaOSHub(
                             modifier = Modifier.weight(1f).focusRequester(searchFocusRequester)
                                 .focusProperties {
                                     left = navigationFocusRequesters.getValue(HubPage.Search)
-                                    down = cardFocusRequesters.firstOrNull() ?: FocusRequester.Cancel
+                                    down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
                                 }
                                 .padding(start = 10.dp),
                             decorationBox = { inner ->
@@ -225,7 +225,7 @@ internal fun YaOSHub(
                                 onClick = { query = "" },
                                 modifier = Modifier.width(34.dp).height(34.dp).focusProperties {
                                     left = searchFocusRequester
-                                    down = cardFocusRequesters.firstOrNull() ?: FocusRequester.Cancel
+                                    down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
                                 },
                                 focusedScale = 1.08f,
                                 label = context.getString(R.string.hub_clear_search),
@@ -247,7 +247,10 @@ internal fun YaOSHub(
                     HubEmpty(
                         context.getString(R.string.hub_kids_unconfigured),
                         context.getString(R.string.hub_kids_unconfigured_detail),
-                        Modifier.focusRequester(contentFocusRequester).focusable(),
+                        Modifier.focusRequester(contentFocusRequester).focusProperties {
+                            left = navigationFocusRequesters.getValue(page)
+                            if (page == HubPage.Search) up = searchFocusRequester
+                        }.focusable(),
                     )
                 } else if (available.isEmpty()) {
                     HubEmpty(
