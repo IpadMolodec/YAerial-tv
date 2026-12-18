@@ -67,11 +67,14 @@ internal fun YaOSHub(
     var page by remember { mutableStateOf(HubPage.Home) }
     var query by remember { mutableStateOf("") }
     val firstDestinationFocus = remember { FocusRequester() }
+    val contentFocusRequester = remember { FocusRequester() }
     val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
     LaunchedEffect(page) {
         if (page == HubPage.Search) {
             runCatching { searchFocusRequester.requestFocus() }
+        } else {
+            runCatching { contentFocusRequester.requestFocus() }
         }
     }
     val shape = RoundedCornerShape(18.dp)
@@ -220,6 +223,7 @@ internal fun YaOSHub(
                                         onClick = { onLaunch(entry) },
                                         modifier = Modifier.weight(1f).height(140.dp),
                                         focusedScale = 1.035f,
+                                        focusRequester = if (page != HubPage.Search && entry == available.firstOrNull()) contentFocusRequester else null,
                                         label = context.getString(R.string.hub_open_app, entry.label),
                                     ) { state ->
                                         Column(
