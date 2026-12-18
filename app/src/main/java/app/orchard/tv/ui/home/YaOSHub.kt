@@ -1,6 +1,7 @@
 package app.orchard.tv.ui.home
 
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,11 +103,11 @@ internal fun YaOSHub(
         HubPage.Search -> apps.filter { it.folder == null && (query.isBlank() || it.label.contains(query, true) || it.packageName.contains(query, true)) }
         HubPage.Tv -> tvInputs
         HubPage.Catalog -> apps.filter { entry ->
-            runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_VIDEO }.getOrDefault(false)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_VIDEO }.getOrDefault(false)
         }
         HubPage.Kids -> kidsApps.filter { it.folder == null }
         HubPage.Music -> apps.filter { entry ->
-            runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_AUDIO }.getOrDefault(false)
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_AUDIO }.getOrDefault(false)
         }
         HubPage.Apps -> apps.filter { it.folder == null }
     }
