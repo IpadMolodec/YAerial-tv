@@ -43,14 +43,14 @@ import app.orchard.tv.R
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.components.Pressable
 
-private enum class HubPage(val title: String, val symbol: String) {
-    Home("Главная", "⌂"),
-    Search("Поиск", "⌕"),
-    Tv("ТВ", "▣"),
-    Catalog("Каталог", "▤"),
-    Kids("Детям", "☆"),
-    Music("Музыка", "♫"),
-    Apps("Приложения", "▦"),
+private enum class HubPage(val titleRes: Int, val symbol: String) {
+    Home(R.string.hub_home, "⌂"),
+    Search(R.string.hub_search, "⌕"),
+    Tv(R.string.hub_tv, "▣"),
+    Catalog(R.string.hub_catalog, "▤"),
+    Kids(R.string.hub_kids, "☆"),
+    Music(R.string.hub_music, "♫"),
+    Apps(R.string.hub_apps, "▦"),
 }
 
 @Composable
@@ -110,7 +110,7 @@ internal fun YaOSHub(
                         focusedScale = 1.035f,
                         focusRequester = if (destination == HubPage.Home) firstDestinationFocus else null,
                         modifier = Modifier.fillMaxWidth().height(43.dp),
-                        label = destination.title,
+                        label = context.getString(destination.titleRes),
                     ) { state ->
                         Row(
                             Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
@@ -125,25 +125,25 @@ internal fun YaOSHub(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Pressable(onClick = onClose, modifier = Modifier.fillMaxWidth().height(42.dp), label = "Закрыть") { state ->
+                Pressable(onClick = onClose, modifier = Modifier.fillMaxWidth().height(42.dp), label = context.getString(R.string.hub_close)) { state ->
                     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent), contentAlignment = Alignment.CenterStart) {
-                        BasicText("←  Закрыть", style = TextStyle(color = muted, fontSize = 14.sp), modifier = Modifier.padding(horizontal = 12.dp))
+                        BasicText(context.getString(R.string.hub_close_arrow), style = TextStyle(color = muted, fontSize = 14.sp), modifier = Modifier.padding(horizontal = 12.dp))
                     }
                 }
             }
 
             Column(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp)) {
-                BasicText(page.title, style = TextStyle(color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold))
+                BasicText(context.getString(page.titleRes), style = TextStyle(color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold))
                 BasicText(
                     when (page) {
-                        HubPage.Home -> "Продолжить работу с приложениями"
-                        HubPage.Search -> "Поиск среди установленных приложений"
-                        HubPage.Tv -> "Источники сигнала, доступные телевизору"
-                        HubPage.Catalog -> "Локальные видеоприложения"
-                        HubPage.Kids -> "Приложения, разрешённые в детском режиме"
-                        HubPage.Music -> "Локальные музыкальные приложения"
-                        HubPage.Apps -> "Все доступные приложения"
-                    },
+                        HubPage.Home -> R.string.hub_desc_home
+                        HubPage.Search -> R.string.hub_desc_search
+                        HubPage.Tv -> R.string.hub_desc_tv
+                        HubPage.Catalog -> R.string.hub_desc_catalog
+                        HubPage.Kids -> R.string.hub_desc_kids
+                        HubPage.Music -> R.string.hub_desc_music
+                        HubPage.Apps -> R.string.hub_desc_apps
+                    }.let(context::getString),
                     style = TextStyle(color = muted, fontSize = 13.sp),
                     modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
                 )
@@ -163,7 +163,7 @@ internal fun YaOSHub(
                             modifier = Modifier.weight(1f).focusRequester(searchFocusRequester).padding(start = 10.dp),
                             decorationBox = { inner ->
                                 Box {
-                                    if (query.isEmpty()) BasicText("Название приложения…", style = TextStyle(color = muted, fontSize = 15.sp))
+                                    if (query.isEmpty()) BasicText(context.getString(R.string.hub_search_hint), style = TextStyle(color = muted, fontSize = 15.sp))
                                     inner()
                                 }
                             },
@@ -173,7 +173,7 @@ internal fun YaOSHub(
                                 onClick = { query = "" },
                                 modifier = Modifier.width(34.dp).height(34.dp),
                                 focusedScale = 1.08f,
-                                label = "Очистить поиск",
+                                label = context.getString(R.string.hub_clear_search),
                             ) { state ->
                                 Box(
                                     Modifier.fillMaxSize()
@@ -189,21 +189,21 @@ internal fun YaOSHub(
                     Spacer(Modifier.height(16.dp))
                 }
                 if (page == HubPage.Kids && !kidsConfigured) {
-                    HubEmpty("Детский режим не настроен", "Сначала настройте разрешённые приложения в разделе персонализации.")
+                    HubEmpty(context.getString(R.string.hub_kids_unconfigured), context.getString(R.string.hub_kids_unconfigured_detail))
                 } else if (available.isEmpty()) {
                     HubEmpty(
                         when (page) {
-                            HubPage.Tv -> "Нет доступных ТВ-входов"
-                            HubPage.Catalog -> "Видеопровайдеры не найдены"
-                            HubPage.Music -> "Музыкальные приложения не найдены"
-                            HubPage.Search -> "Ничего не найдено"
-                            else -> "Пока нет приложений"
+                            HubPage.Tv -> R.string.hub_empty_tv
+                            HubPage.Catalog -> R.string.hub_empty_catalog
+                            HubPage.Music -> R.string.hub_empty_music
+                            HubPage.Search -> R.string.hub_empty_search
+                            else -> R.string.hub_empty_apps
                         },
                         when (page) {
-                            HubPage.Tv -> "Телевизор не передал Aerial список источников. Каналы не выдумываем."
-                            HubPage.Catalog, HubPage.Music -> "Здесь появятся приложения, которые система пометила как видео- или аудиоприложения."
-                            else -> "Установленные приложения появятся здесь после обновления списка."
-                        },
+                            HubPage.Tv -> R.string.hub_empty_tv_detail
+                            HubPage.Catalog, HubPage.Music -> R.string.hub_empty_media_detail
+                            else -> R.string.hub_empty_apps_detail
+                        }.let(context::getString),
                     )
                 } else {
                     Column(
@@ -220,7 +220,7 @@ internal fun YaOSHub(
                                         onClick = { onLaunch(entry) },
                                         modifier = Modifier.weight(1f).height(140.dp),
                                         focusedScale = 1.035f,
-                                        label = "Открыть ${entry.label}",
+                                        label = context.getString(R.string.hub_open_app, entry.label),
                                     ) { state ->
                                         Column(
                                             Modifier.fillMaxSize().clip(RoundedCornerShape(15.dp))
@@ -251,7 +251,7 @@ internal fun YaOSHub(
                                                     modifier = Modifier.weight(1f),
                                                     maxLines = 1,
                                                 )
-                                                BasicText("Открыть  ›", style = TextStyle(color = white.copy(alpha = .8f), fontSize = 12.sp))
+                                                BasicText(context.getString(R.string.hub_open), style = TextStyle(color = white.copy(alpha = .8f), fontSize = 12.sp))
                                             }
                                         }
                                     }
