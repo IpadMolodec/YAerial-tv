@@ -79,6 +79,7 @@ internal fun YaOSHub(
     val navigationFocusRequesters = remember { HubPage.entries.associateWith { FocusRequester() } }
     val contentFocusRequester = remember { FocusRequester() }
     val searchFocusRequester = remember { FocusRequester() }
+    val clearSearchFocusRequester = remember { FocusRequester() }
     var hasEnteredPage by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { navigationFocusRequesters.getValue(HubPage.Home).requestFocus() } }
     LaunchedEffect(page) {
@@ -211,6 +212,7 @@ internal fun YaOSHub(
                                 .focusProperties {
                                     left = navigationFocusRequesters.getValue(HubPage.Search)
                                     down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
+                                    if (query.isNotEmpty()) right = clearSearchFocusRequester
                                 }
                                 .padding(start = 10.dp),
                             decorationBox = { inner ->
@@ -222,7 +224,11 @@ internal fun YaOSHub(
                         )
                         if (query.isNotEmpty()) {
                             Pressable(
-                                onClick = { query = "" },
+                                onClick = {
+                                    query = ""
+                                    runCatching { searchFocusRequester.requestFocus() }
+                                },
+                                focusRequester = clearSearchFocusRequester,
                                 modifier = Modifier.width(34.dp).height(34.dp).focusProperties {
                                     left = searchFocusRequester
                                     down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
