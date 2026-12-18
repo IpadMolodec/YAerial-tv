@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import app.orchard.tv.R
 import app.orchard.tv.apps.AppEntry
 import app.orchard.tv.ui.components.Pressable
 
