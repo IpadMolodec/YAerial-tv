@@ -123,7 +123,7 @@ internal fun YaOSHub(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             BasicText(destination.symbol, style = TextStyle(color = if (page == destination) white else muted, fontSize = 21.sp))
-                            BasicText(destination.title, style = TextStyle(color = if (page == destination) white else muted, fontSize = 14.sp, fontWeight = if (page == destination) FontWeight.SemiBold else FontWeight.Normal))
+                            BasicText(context.getString(destination.titleRes), style = TextStyle(color = if (page == destination) white else muted, fontSize = 14.sp, fontWeight = if (page == destination) FontWeight.SemiBold else FontWeight.Normal))
                         }
                     }
                 }
