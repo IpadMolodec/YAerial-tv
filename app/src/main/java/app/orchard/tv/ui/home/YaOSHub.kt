@@ -143,7 +143,7 @@ internal fun YaOSHub(
                         HubPage.Kids -> R.string.hub_desc_kids
                         HubPage.Music -> R.string.hub_desc_music
                         HubPage.Apps -> R.string.hub_desc_apps
-                    }.let(context::getString),
+                    }.let { context.getString(it) },
                     style = TextStyle(color = muted, fontSize = 13.sp),
                     modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
                 )
@@ -192,13 +192,13 @@ internal fun YaOSHub(
                     HubEmpty(context.getString(R.string.hub_kids_unconfigured), context.getString(R.string.hub_kids_unconfigured_detail))
                 } else if (available.isEmpty()) {
                     HubEmpty(
-                        when (page) {
+                        context.getString(when (page) {
                             HubPage.Tv -> R.string.hub_empty_tv
                             HubPage.Catalog -> R.string.hub_empty_catalog
                             HubPage.Music -> R.string.hub_empty_music
                             HubPage.Search -> R.string.hub_empty_search
                             else -> R.string.hub_empty_apps
-                        },
+                        }),
                         when (page) {
                             HubPage.Tv -> R.string.hub_empty_tv_detail
                             HubPage.Catalog, HubPage.Music -> R.string.hub_empty_media_detail
