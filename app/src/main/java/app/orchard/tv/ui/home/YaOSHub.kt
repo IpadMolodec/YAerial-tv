@@ -110,7 +110,9 @@ internal fun YaOSHub(
         }
         HubPage.Apps -> apps.filter { it.folder == null }
     }
-    val cardFocusRequesters = remember(available) { List(available.size) { FocusRequester() } }
+    val cardFocusRequesters = remember(available) {
+        List(available.size) { index -> if (index == 0) contentFocusRequester else FocusRequester() }
+    }
     val gridScrollState = rememberScrollState()
     LaunchedEffect(page, query) { gridScrollState.scrollTo(0) }
 
@@ -293,7 +295,6 @@ internal fun YaOSHub(
                                     Pressable(
                                         onClick = { onLaunch(entry) },
                                         modifier = Modifier.weight(1f).height(cardHeight)
-                                            .focusRequester(requester)
                                             .bringIntoViewRequester(bringIntoViewRequester)
                                             .onFocusChanged { focusState ->
                                                 if (focusState.isFocused) {
@@ -312,7 +313,7 @@ internal fun YaOSHub(
                                                 } else down = FocusRequester.Cancel
                                             },
                                         focusedScale = 1.035f,
-                                        focusRequester = if (page != HubPage.Search && index == 0) contentFocusRequester else null,
+                                        focusRequester = requester,
                                         label = context.getString(R.string.hub_open_app, entry.label),
                                     ) { state ->
                                         Column(
