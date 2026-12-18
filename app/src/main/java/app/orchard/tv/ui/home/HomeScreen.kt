@@ -1196,7 +1196,7 @@ fun HomeScreen(
                 homeApps = apps,
                 tvInputs = vm.shownSources.map { app.orchard.tv.apps.sourceEntry(appContext, it) },
                 kidsApps = vm.kidsCandidates.filter { it.key in app.orchard.tv.settings.Restricted.allowed },
-                kidsConfigured = vm.kidsCandidates.isNotEmpty(),
+                kidsConfigured = app.orchard.tv.settings.Restricted.allowed.isNotEmpty(),
                 onLaunch = { entry ->
                     yaHubOpen = false
                     onLaunch(entry, null)
