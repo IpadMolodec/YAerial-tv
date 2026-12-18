@@ -411,8 +411,14 @@ fun AppTile(
                 .semantics {
                     contentDescription = app.label
                     role = Role.Button
-                    onClick { Sounds.select(); click(bounds); true }
-                    onLongClick { Sounds.select(); longPress(bounds); true }
+                    onClick {
+                        if (!enabled) false
+                        else { Sounds.select(); click(bounds); true }
+                    }
+                    onLongClick {
+                        if (!enabled) false
+                        else { Sounds.select(); longPress(bounds); true }
+                    }
                 }
                 .focusable(enabled),
         ) {
