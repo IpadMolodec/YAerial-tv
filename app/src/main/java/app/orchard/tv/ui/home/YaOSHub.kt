@@ -76,11 +76,11 @@ internal fun YaOSHub(
     val focusScope = rememberCoroutineScope()
     var page by remember { mutableStateOf(HubPage.Home) }
     var query by remember { mutableStateOf("") }
-    val firstDestinationFocus = remember { FocusRequester() }
+    val navigationFocusRequesters = remember { HubPage.entries.associateWith { FocusRequester() } }
     val contentFocusRequester = remember { FocusRequester() }
     val searchFocusRequester = remember { FocusRequester() }
     var hasEnteredPage by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
+    LaunchedEffect(Unit) { runCatching { navigationFocusRequesters.getValue(HubPage.Home).requestFocus() } }
     LaunchedEffect(page) {
         // Keep the initial focus on the navigation rail; only move focus after a page change.
         if (hasEnteredPage) {
@@ -137,8 +137,10 @@ internal fun YaOSHub(
                     Pressable(
                         onClick = { page = destination },
                         focusedScale = 1.035f,
-                        focusRequester = if (destination == HubPage.Home) firstDestinationFocus else null,
-                        modifier = Modifier.fillMaxWidth().height(43.dp),
+                        focusRequester = navigationFocusRequesters.getValue(destination),
+                        modifier = Modifier.fillMaxWidth().height(43.dp).focusProperties {
+                            if (destination == page) right = if (page == HubPage.Search) searchFocusRequester else contentFocusRequester
+                        },
                         label = context.getString(destination.titleRes),
                     ) { state ->
                         Row(
@@ -265,9 +267,13 @@ internal fun YaOSHub(
                                             }
                                             .focusProperties {
                                                 if (columnIndex > 0) left = cardFocusRequesters[index - 1]
+                                                else left = navigationFocusRequesters.getValue(page)
                                                 if (columnIndex < rowEntries.lastIndex) right = cardFocusRequesters[index + 1]
+                                                else right = FocusRequester.Cancel
                                                 if (rowIndex > 0) up = cardFocusRequesters[index - cardColumns]
+                                                else up = FocusRequester.Cancel
                                                 if (index + cardColumns < available.size) down = cardFocusRequesters[index + cardColumns]
+                                                else down = FocusRequester.Cancel
                                             },
                                         focusedScale = 1.035f,
                                         focusRequester = if (page != HubPage.Search && index == 0) contentFocusRequester else null,
