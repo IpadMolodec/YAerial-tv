@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusGroup
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -103,7 +104,7 @@ internal fun YaOSHub(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Column(
-                Modifier.width(190.dp).fillMaxHeight().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(12.dp),
+                Modifier.width(190.dp).fillMaxHeight().focusGroup().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 BasicText("YAERIAL", style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp))
@@ -135,7 +136,7 @@ internal fun YaOSHub(
                 }
             }
 
-            Column(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight().focusGroup().padding(top = 8.dp)) {
                 BasicText(context.getString(page.titleRes), style = TextStyle(color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold))
                 BasicText(
                     when (page) {
@@ -215,7 +216,7 @@ internal fun YaOSHub(
                     ) {
                         available.chunked(2).forEach { rowEntries ->
                             Row(
-                                Modifier.fillMaxWidth(),
+                                Modifier.fillMaxWidth().focusGroup(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 rowEntries.forEach { entry ->
