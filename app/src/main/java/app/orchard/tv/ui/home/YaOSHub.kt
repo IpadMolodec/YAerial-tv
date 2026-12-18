@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -101,6 +103,7 @@ internal fun YaOSHub(
         }
         HubPage.Apps -> apps.filter { it.folder == null }
     }
+    val cardFocusRequesters = remember(available) { List(available.size) { FocusRequester() } }
 
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(16.dp),
@@ -209,7 +212,11 @@ internal fun YaOSHub(
                     Spacer(Modifier.height(16.dp))
                 }
                 if (page == HubPage.Kids && !kidsConfigured) {
-                    HubEmpty(context.getString(R.string.hub_kids_unconfigured), context.getString(R.string.hub_kids_unconfigured_detail))
+                    HubEmpty(
+                        context.getString(R.string.hub_kids_unconfigured),
+                        context.getString(R.string.hub_kids_unconfigured_detail),
+                        Modifier.focusRequester(contentFocusRequester).focusable(),
+                    )
                 } else if (available.isEmpty()) {
                     HubEmpty(
                         context.getString(when (page) {
@@ -224,23 +231,33 @@ internal fun YaOSHub(
                             HubPage.Catalog, HubPage.Music -> R.string.hub_empty_media_detail
                             else -> R.string.hub_empty_apps_detail
                         }.let(context::getString),
+                        Modifier.focusRequester(contentFocusRequester).focusable(),
                     )
                 } else {
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        available.chunked(cardColumns).forEach { rowEntries ->
+                        available.chunked(cardColumns).forEachIndexed { rowIndex, rowEntries ->
                             Row(
                                 Modifier.fillMaxWidth().focusGroup(),
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                rowEntries.forEach { entry ->
+                                rowEntries.forEachIndexed { columnIndex, entry ->
+                                    val index = rowIndex * cardColumns + columnIndex
+                                    val requester = cardFocusRequesters[index]
                                     Pressable(
                                         onClick = { onLaunch(entry) },
-                                        modifier = Modifier.weight(1f).height(cardHeight),
+                                        modifier = Modifier.weight(1f).height(cardHeight)
+                                            .focusRequester(requester)
+                                            .focusProperties {
+                                                if (columnIndex > 0) left = cardFocusRequesters[index - 1]
+                                                if (columnIndex < rowEntries.lastIndex) right = cardFocusRequesters[index + 1]
+                                                if (rowIndex > 0) up = cardFocusRequesters[index - cardColumns]
+                                                if (index + cardColumns < available.size) down = cardFocusRequesters[index + cardColumns]
+                                            },
                                         focusedScale = 1.035f,
-                                        focusRequester = if (page != HubPage.Search && entry == available.firstOrNull()) contentFocusRequester else null,
+                                        focusRequester = if (page != HubPage.Search && index == 0) contentFocusRequester else null,
                                         label = context.getString(R.string.hub_open_app, entry.label),
                                     ) { state ->
                                         Column(
@@ -288,9 +305,9 @@ internal fun YaOSHub(
 }
 
 @Composable
-private fun HubEmpty(title: String, detail: String) {
+private fun HubEmpty(title: String, detail: String, modifier: Modifier = Modifier) {
     Column(
-        Modifier.fillMaxWidth().padding(top = 70.dp),
+        modifier.fillMaxWidth().padding(top = 70.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         BasicText(title, style = TextStyle(color = Color(0xFFF5F6FA), fontSize = 21.sp, fontWeight = FontWeight.SemiBold))
