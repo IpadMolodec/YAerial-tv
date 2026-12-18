@@ -64,7 +64,13 @@ internal fun YaOSHub(
 ) {
     val context = LocalContext.current
     val firstDestinationFocus = remember { FocusRequester() }
+    val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
+    LaunchedEffect(page) {
+        if (page == HubPage.Search) {
+            runCatching { searchFocusRequester.requestFocus() }
+        }
+    }
     var page by remember { mutableStateOf(HubPage.Home) }
     var query by remember { mutableStateOf("") }
     val shape = RoundedCornerShape(18.dp)
@@ -153,7 +159,7 @@ internal fun YaOSHub(
                             singleLine = true,
                             textStyle = TextStyle(color = white, fontSize = 16.sp),
                             cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
-                            modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+                            modifier = Modifier.weight(1f).focusRequester(searchFocusRequester).padding(start = 10.dp),
                             decorationBox = { inner ->
                                 Box {
                                     if (query.isEmpty()) BasicText("Название приложения…", style = TextStyle(color = muted, fontSize = 15.sp))
@@ -161,6 +167,23 @@ internal fun YaOSHub(
                                 }
                             },
                         )
+                        if (query.isNotEmpty()) {
+                            Pressable(
+                                onClick = { query = "" },
+                                modifier = Modifier.width(34.dp).height(34.dp),
+                                focusedScale = 1.08f,
+                                label = "Очистить поиск",
+                            ) { state ->
+                                Box(
+                                    Modifier.fillMaxSize()
+                                        .clip(RoundedCornerShape(9.dp))
+                                        .background(if (state.focused) Color.White.copy(alpha = .16f) else Color.Transparent),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BasicText("×", style = TextStyle(color = white, fontSize = 23.sp))
+                                }
+                            }
+                        }
                     }
                     Spacer(Modifier.height(16.dp))
                 }
