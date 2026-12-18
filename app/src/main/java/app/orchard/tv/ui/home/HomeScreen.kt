@@ -52,6 +52,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Rect
 import app.orchard.tv.ui.components.frozenDisplay
+import app.orchard.tv.ui.components.Pressable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -1169,6 +1170,23 @@ fun HomeScreen(
             onDone = { pin?.onDone?.invoke() },
             onCancel = { vm.overlay = Overlay.None },
         )
+
+        if (!vm.screensaverVisible && overlay == Overlay.None) {
+            Pressable(
+                onClick = { yaHubOpen = true },
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 26.dp).width(44.dp).height(44.dp),
+                label = "Открыть меню YAERIAL",
+            ) { state ->
+                Box(
+                    Modifier.fillMaxSize()
+                        .liquidGlass(22.dp)
+                        .graphicsLayer { alpha = if (state.focused) 1f else .82f },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText("Я", style = Type.Body)
+                }
+            }
+        }
 
         NoticeBanner(vm.notice, Modifier.align(Alignment.TopCenter).padding(top = 24.dp), vm.noticeGlyph)
 
