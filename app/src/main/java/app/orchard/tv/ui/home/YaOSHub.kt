@@ -301,8 +301,9 @@ internal fun YaOSHub(
                                                 else right = FocusRequester.Cancel
                                                 if (rowIndex > 0) up = cardFocusRequesters[index - cardColumns]
                                                 else up = if (page == HubPage.Search) searchFocusRequester else FocusRequester.Cancel
-                                                if (index + cardColumns < available.size) down = cardFocusRequesters[index + cardColumns]
-                                                else down = FocusRequester.Cancel
+                                                if (rowIndex < available.lastIndex / cardColumns) {
+                                                    down = cardFocusRequesters[minOf(index + cardColumns, available.lastIndex)]
+                                                } else down = FocusRequester.Cancel
                                             },
                                         focusedScale = 1.035f,
                                         focusRequester = if (page != HubPage.Search && index == 0) contentFocusRequester else null,
