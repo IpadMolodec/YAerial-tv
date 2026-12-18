@@ -249,7 +249,6 @@ internal fun YaOSHub(
                         context.getString(R.string.hub_kids_unconfigured_detail),
                         Modifier.focusRequester(contentFocusRequester).focusProperties {
                             left = navigationFocusRequesters.getValue(page)
-                            if (page == HubPage.Search) up = searchFocusRequester
                         }.focusable(),
                     )
                 } else if (available.isEmpty()) {
@@ -266,7 +265,10 @@ internal fun YaOSHub(
                             HubPage.Catalog, HubPage.Music -> R.string.hub_empty_media_detail
                             else -> R.string.hub_empty_apps_detail
                         }.let(context::getString),
-                        Modifier.focusRequester(contentFocusRequester).focusable(),
+                        Modifier.focusRequester(contentFocusRequester).focusProperties {
+                            left = navigationFocusRequesters.getValue(page)
+                            if (page == HubPage.Search) up = searchFocusRequester
+                        }.focusable(),
                     )
                 } else {
                     Column(
