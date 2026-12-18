@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import app.orchard.tv.ui.components.frozenDisplay
 import app.orchard.tv.ui.components.Pressable
@@ -313,6 +314,7 @@ fun HomeScreen(
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var yaHubOpen by remember { mutableStateOf(false) }
     var yaHubOpenedFromLauncher by remember { mutableStateOf(false) }
+    var yaHubLauncherFocused by remember { mutableStateOf(false) }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -543,7 +545,7 @@ fun HomeScreen(
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
-                    NativeKeyEvent.KEYCODE_GUIDE -> { yaHubOpenedFromLauncher = false; yaHubOpen = true; true }
+                    NativeKeyEvent.KEYCODE_GUIDE -> { yaHubOpenedFromLauncher = yaHubLauncherFocused; yaHubOpen = true; true }
                     NativeKeyEvent.KEYCODE_MENU -> {
                         if (kidsLock != null) return@onPreviewKeyEvent true
                         // On an app tile, Menu opens that app's menu (AppTile): remotes whose held
@@ -1189,7 +1191,8 @@ fun HomeScreen(
         if (!vm.screensaverVisible && overlay == Overlay.None) {
             Pressable(
                 onClick = { yaHubOpenedFromLauncher = true; yaHubOpen = true },
-                modifier = Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 26.dp).width(44.dp).height(44.dp),
+                modifier = Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 26.dp).width(44.dp).height(44.dp)
+                    .onFocusChanged { yaHubLauncherFocused = it.isFocused },
                 focusRequester = yaHubLauncherFocus,
                 label = "Открыть меню YAERIAL",
             ) { state ->
