@@ -64,6 +64,8 @@ internal fun YaOSHub(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    var page by remember { mutableStateOf(HubPage.Home) }
+    var query by remember { mutableStateOf("") }
     val firstDestinationFocus = remember { FocusRequester() }
     val searchFocusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
@@ -72,8 +74,6 @@ internal fun YaOSHub(
             runCatching { searchFocusRequester.requestFocus() }
         }
     }
-    var page by remember { mutableStateOf(HubPage.Home) }
-    var query by remember { mutableStateOf("") }
     val shape = RoundedCornerShape(18.dp)
     val white = Color(0xFFF5F6FA)
     val muted = Color(0xFF9BA3B4)
