@@ -71,13 +71,18 @@ internal fun YaOSHub(
     val firstDestinationFocus = remember { FocusRequester() }
     val contentFocusRequester = remember { FocusRequester() }
     val searchFocusRequester = remember { FocusRequester() }
+    var hasEnteredPage by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
     LaunchedEffect(page) {
-        if (page == HubPage.Search) {
-            runCatching { searchFocusRequester.requestFocus() }
-        } else {
-            runCatching { contentFocusRequester.requestFocus() }
+        // Keep the initial focus on the navigation rail; only move focus after a page change.
+        if (hasEnteredPage) {
+            if (page == HubPage.Search) {
+                runCatching { searchFocusRequester.requestFocus() }
+            } else {
+                runCatching { contentFocusRequester.requestFocus() }
+            }
         }
+        hasEnteredPage = true
     }
     val shape = RoundedCornerShape(18.dp)
     val white = Color(0xFFF5F6FA)
