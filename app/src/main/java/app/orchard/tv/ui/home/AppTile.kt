@@ -311,6 +311,7 @@ fun AppTile(
                     }
                 }
                 .onKeyEvent { e ->
+                    if (!enabled) return@onKeyEvent false
                     val code = e.nativeKeyEvent.keyCode
                     val down = e.type == KeyEventType.KeyDown
                     val dir = when (code) {
