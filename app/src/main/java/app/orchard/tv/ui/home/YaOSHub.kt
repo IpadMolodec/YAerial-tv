@@ -1,6 +1,7 @@
 package app.orchard.tv.ui.home
 
 import android.content.pm.ApplicationInfo
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -201,8 +203,14 @@ internal fun YaOSHub(
                                                 .background(if (state.focused) Color(0xFF39445A) else Color.White.copy(alpha = .065f))
                                                 .border(1.dp, if (state.focused) Color.White.copy(alpha = .28f) else Color.White.copy(alpha = .07f), RoundedCornerShape(15.dp))
                                                 .padding(15.dp),
-                                            verticalArrangement = Arrangement.SpaceBetween,
+                                            verticalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
+                                            Image(
+                                                bitmap = entry.art.back,
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(10.dp)),
+                                            )
                                             BasicText(
                                                 entry.label,
                                                 style = TextStyle(color = white, fontSize = 17.sp, fontWeight = if (state.focused) FontWeight.Bold else FontWeight.SemiBold),
