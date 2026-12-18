@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,8 @@ internal fun YaOSHub(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val firstDestinationFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { firstDestinationFocus.requestFocus() } }
     var page by remember { mutableStateOf(HubPage.Home) }
     var query by remember { mutableStateOf("") }
     val shape = RoundedCornerShape(18.dp)
@@ -95,6 +98,7 @@ internal fun YaOSHub(
                     Pressable(
                         onClick = { page = destination },
                         focusedScale = 1.035f,
+                        focusRequester = if (destination == HubPage.Home) firstDestinationFocus else null,
                         modifier = Modifier.fillMaxWidth().height(43.dp),
                         label = destination.title,
                     ) { state ->
