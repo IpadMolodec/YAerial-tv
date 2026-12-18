@@ -73,7 +73,7 @@ internal fun YaOSHub(
     val panel = Color(0xF20D111B)
     val available = when (page) {
         HubPage.Home -> homeApps.filter { it.folder == null }
-        HubPage.Search -> apps.filter { it.folder == null && (query.isBlank() || it.label.contains(query, true)) }
+        HubPage.Search -> apps.filter { it.folder == null && (query.isBlank() || it.label.contains(query, true) || it.packageName.contains(query, true)) }
         HubPage.Tv -> tvInputs
         HubPage.Catalog -> apps.filter { entry ->
             runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_VIDEO }.getOrDefault(false)
@@ -194,7 +194,7 @@ internal fun YaOSHub(
                                 rowEntries.forEach { entry ->
                                     Pressable(
                                         onClick = { onLaunch(entry) },
-                                        modifier = Modifier.weight(1f).height(112.dp),
+                                        modifier = Modifier.weight(1f).height(140.dp),
                                         focusedScale = 1.035f,
                                         label = "Открыть ${entry.label}",
                                     ) { state ->
