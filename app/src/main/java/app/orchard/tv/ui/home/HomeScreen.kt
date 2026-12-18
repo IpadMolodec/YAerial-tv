@@ -312,19 +312,25 @@ fun HomeScreen(
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
     var yaHubOpen by remember { mutableStateOf(false) }
-    fun closeYaHub() {
-        yaHubOpen = false
-        scope.launch {
-            withFrameNanos { }
-            runCatching { yaHubLauncherFocus.requestFocus() }
-        }
-    }
+    var yaHubOpenedFromLauncher by remember { mutableStateOf(false) }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
     var indexAfterOverlay by remember { mutableStateOf(0) }
     var pillFocused by remember { mutableStateOf(false) }
     var lastFocusedIndex by remember { mutableStateOf(0) }
+    fun closeYaHub() {
+        yaHubOpen = false
+        scope.launch {
+            withFrameNanos { }
+            when {
+                yaHubOpenedFromLauncher -> runCatching { yaHubLauncherFocus.requestFocus() }
+                pillFocused -> runCatching { pillRequester.requestFocus() }
+                focusedKey != null -> runCatching { requester(focusedKey!!).requestFocus() }
+                else -> runCatching { yaHubLauncherFocus.requestFocus() }
+            }
+        }
+    }
     val focusedIndex = apps.indexOfFirst { it.key == focusedKey }
     val columns = AerialSettings.homeColumns
     val focusedRow = if (pillFocused || focusedIndex < 0) 0 else focusedIndex / columns
@@ -537,7 +543,7 @@ fun HomeScreen(
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
-                    NativeKeyEvent.KEYCODE_GUIDE -> { yaHubOpen = true; true }
+                    NativeKeyEvent.KEYCODE_GUIDE -> { yaHubOpenedFromLauncher = false; yaHubOpen = true; true }
                     NativeKeyEvent.KEYCODE_MENU -> {
                         if (kidsLock != null) return@onPreviewKeyEvent true
                         // On an app tile, Menu opens that app's menu (AppTile): remotes whose held
@@ -1182,7 +1188,7 @@ fun HomeScreen(
 
         if (!vm.screensaverVisible && overlay == Overlay.None) {
             Pressable(
-                onClick = { yaHubOpen = true },
+                onClick = { yaHubOpenedFromLauncher = true; yaHubOpen = true },
                 modifier = Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 26.dp).width(44.dp).height(44.dp),
                 focusRequester = yaHubLauncherFocus,
                 label = "Открыть меню YAERIAL",
