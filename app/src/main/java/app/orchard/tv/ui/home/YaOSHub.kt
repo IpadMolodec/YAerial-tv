@@ -110,6 +110,8 @@ internal fun YaOSHub(
         HubPage.Apps -> apps.filter { it.folder == null }
     }
     val cardFocusRequesters = remember(available) { List(available.size) { FocusRequester() } }
+    val gridScrollState = rememberScrollState()
+    LaunchedEffect(page, query) { gridScrollState.scrollTo(0) }
 
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(16.dp),
@@ -129,33 +131,47 @@ internal fun YaOSHub(
             horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 24.dp),
         ) {
             Column(
-                Modifier.width(sidebarWidth).fillMaxHeight().focusGroup().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(if (compact) 9.dp else 12.dp),
+                Modifier.width(sidebarWidth).fillMaxHeight().focusGroup()
+                    .background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp))
+                    .padding(if (compact) 9.dp else 12.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                BasicText("YAERIAL", style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp))
-                HubPage.entries.forEach { destination ->
-                    Pressable(
-                        onClick = { page = destination },
-                        focusedScale = 1.035f,
-                        focusRequester = navigationFocusRequesters.getValue(destination),
-                        modifier = Modifier.fillMaxWidth().height(43.dp).focusProperties {
-                            if (destination == page) right = if (page == HubPage.Search) searchFocusRequester else contentFocusRequester
-                        },
-                        label = context.getString(destination.titleRes),
-                    ) { state ->
-                        Row(
-                            Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
-                                .background(if (page == destination) Color(0xFF39445A) else if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent)
-                                .padding(horizontal = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            BasicText(destination.symbol, style = TextStyle(color = if (page == destination) white else muted, fontSize = 21.sp))
-                            BasicText(context.getString(destination.titleRes), style = TextStyle(color = if (page == destination) white else muted, fontSize = 14.sp, fontWeight = if (page == destination) FontWeight.SemiBold else FontWeight.Normal))
+                Column(
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    BasicText("YAERIAL", style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp))
+                    HubPage.entries.forEach { destination ->
+                        val navBringRequester = remember(destination) { BringIntoViewRequester() }
+                        Pressable(
+                            onClick = { page = destination },
+                            focusedScale = 1.035f,
+                            focusRequester = navigationFocusRequesters.getValue(destination),
+                            modifier = Modifier.fillMaxWidth().height(43.dp)
+                                .bringIntoViewRequester(navBringRequester)
+                                .onFocusChanged { focusState ->
+                                    if (focusState.isFocused) {
+                                        focusScope.launch { navBringRequester.bringIntoView() }
+                                    }
+                                }
+                                .focusProperties {
+                                    if (destination == page) right = if (page == HubPage.Search) searchFocusRequester else contentFocusRequester
+                                },
+                            label = context.getString(destination.titleRes),
+                        ) { state ->
+                            Row(
+                                Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                    .background(if (page == destination) Color(0xFF39445A) else if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent)
+                                    .padding(horizontal = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                BasicText(destination.symbol, style = TextStyle(color = if (page == destination) white else muted, fontSize = 21.sp))
+                                BasicText(context.getString(destination.titleRes), style = TextStyle(color = if (page == destination) white else muted, fontSize = 14.sp, fontWeight = if (page == destination) FontWeight.SemiBold else FontWeight.Normal))
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.weight(1f))
                 Pressable(onClick = onClose, modifier = Modifier.fillMaxWidth().height(42.dp), label = context.getString(R.string.hub_close)) { state ->
                     Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent), contentAlignment = Alignment.CenterStart) {
                         BasicText(context.getString(R.string.hub_close_arrow), style = TextStyle(color = muted, fontSize = 14.sp), modifier = Modifier.padding(horizontal = 12.dp))
@@ -191,7 +207,12 @@ internal fun YaOSHub(
                             singleLine = true,
                             textStyle = TextStyle(color = white, fontSize = 16.sp),
                             cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
-                            modifier = Modifier.weight(1f).focusRequester(searchFocusRequester).padding(start = 10.dp),
+                            modifier = Modifier.weight(1f).focusRequester(searchFocusRequester)
+                                .focusProperties {
+                                    left = navigationFocusRequesters.getValue(HubPage.Search)
+                                    down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
+                                }
+                                .padding(start = 10.dp),
                             decorationBox = { inner ->
                                 Box {
                                     if (query.isEmpty()) BasicText(context.getString(R.string.hub_search_hint), style = TextStyle(color = muted, fontSize = 15.sp))
@@ -202,7 +223,10 @@ internal fun YaOSHub(
                         if (query.isNotEmpty()) {
                             Pressable(
                                 onClick = { query = "" },
-                                modifier = Modifier.width(34.dp).height(34.dp),
+                                modifier = Modifier.width(34.dp).height(34.dp).focusProperties {
+                                    left = searchFocusRequester
+                                    down = cardFocusRequesters.firstOrNull() ?: contentFocusRequester
+                                },
                                 focusedScale = 1.08f,
                                 label = context.getString(R.string.hub_clear_search),
                             ) { state ->
@@ -223,7 +247,9 @@ internal fun YaOSHub(
                     HubEmpty(
                         context.getString(R.string.hub_kids_unconfigured),
                         context.getString(R.string.hub_kids_unconfigured_detail),
-                        Modifier.focusRequester(contentFocusRequester).focusable(),
+                        Modifier.focusRequester(contentFocusRequester).focusProperties {
+                            left = navigationFocusRequesters.getValue(page)
+                        }.focusable(),
                     )
                 } else if (available.isEmpty()) {
                     HubEmpty(
@@ -239,11 +265,14 @@ internal fun YaOSHub(
                             HubPage.Catalog, HubPage.Music -> R.string.hub_empty_media_detail
                             else -> R.string.hub_empty_apps_detail
                         }.let(context::getString),
-                        Modifier.focusRequester(contentFocusRequester).focusable(),
+                        Modifier.focusRequester(contentFocusRequester).focusProperties {
+                            left = navigationFocusRequesters.getValue(page)
+                            if (page == HubPage.Search) up = searchFocusRequester
+                        }.focusable(),
                     )
                 } else {
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(gridScrollState),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         available.chunked(cardColumns).forEachIndexed { rowIndex, rowEntries ->
@@ -271,9 +300,10 @@ internal fun YaOSHub(
                                                 if (columnIndex < rowEntries.lastIndex) right = cardFocusRequesters[index + 1]
                                                 else right = FocusRequester.Cancel
                                                 if (rowIndex > 0) up = cardFocusRequesters[index - cardColumns]
-                                                else up = FocusRequester.Cancel
-                                                if (index + cardColumns < available.size) down = cardFocusRequesters[index + cardColumns]
-                                                else down = FocusRequester.Cancel
+                                                else up = if (page == HubPage.Search) searchFocusRequester else FocusRequester.Cancel
+                                                if (rowIndex < available.lastIndex / cardColumns) {
+                                                    down = cardFocusRequesters[minOf(index + cardColumns, available.lastIndex)]
+                                                } else down = FocusRequester.Cancel
                                             },
                                         focusedScale = 1.035f,
                                         focusRequester = if (page != HubPage.Search && index == 0) contentFocusRequester else null,
