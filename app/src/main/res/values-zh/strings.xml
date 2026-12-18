@@ -337,4 +337,5 @@
     <string name="cc_update_to">更新到 %1$s</string>
     <string name="hub_source_connected">电视输入已连接</string>
     <string name="hub_source_disconnected">电视输入未连接</string>
+    <string name="hub_source_device">%1$s · %2$s</string>
 </resources>

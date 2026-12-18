@@ -242,7 +242,10 @@ internal fun YaOSHub(
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 BasicText(
                                                     entry.source?.let { source ->
-                                                        context.getString(if (source.connected) R.string.hub_source_connected else R.string.hub_source_disconnected)
+                                                        val state = context.getString(if (source.connected) R.string.hub_source_connected else R.string.hub_source_disconnected)
+                                                        source.deviceName?.takeIf { it.isNotBlank() }?.let { device ->
+                                                            context.getString(R.string.hub_source_device, state, device)
+                                                        } ?: state
                                                     } ?: entry.packageName,
                                                     style = TextStyle(color = muted, fontSize = 10.sp),
                                                     modifier = Modifier.weight(1f),
