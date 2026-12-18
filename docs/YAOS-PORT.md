@@ -74,3 +74,14 @@ Catalog / Music should only surface installed apps that can actually launch; the
 show an explicit empty state when no matching local provider exists. Kids must reuse the
 existing restriction model. Do not label TV inputs as channels or imply that they stream.
 
+
+
+## Implemented first slice
+
+- A remote-accessible YAerial hub is opened with the TV Guide key; Back closes it.
+- The hub has Home, Search, TV, Catalog, Kids, Music and Apps destinations.
+- Search filters installed launchable apps; selecting a result uses Aerial's existing launch callback.
+- TV lists only the firmware inputs Aerial actually discovers. It does not claim they are live channels.
+- Catalog and Music list only packages explicitly categorized by Android as video or audio.
+- Kids lists only entries present in the existing Restricted allow-list. When the mode is not configured, it says so.
+- No store, installation flow, remote catalog, or fabricated stream is included.

@@ -1,0 +1,216 @@
+package app.orchard.tv.ui.home
+
+import android.content.pm.ApplicationInfo
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import app.orchard.tv.apps.AppEntry
+import app.orchard.tv.ui.components.Pressable
+
+private enum class HubPage(val title: String, val symbol: String) {
+    Home("Главная", "⌂"),
+    Search("Поиск", "⌕"),
+    Tv("ТВ", "▣"),
+    Catalog("Каталог", "▤"),
+    Kids("Детям", "☆"),
+    Music("Музыка", "♫"),
+    Apps("Приложения", "▦"),
+}
+
+@Composable
+internal fun YaOSHub(
+    apps: List<AppEntry>,
+    homeApps: List<AppEntry>,
+    tvInputs: List<AppEntry>,
+    kidsApps: List<AppEntry>,
+    kidsConfigured: Boolean,
+    onLaunch: (AppEntry) -> Unit,
+    onClose: () -> Unit,
+) {
+    val context = LocalContext.current
+    var page by remember { mutableStateOf(HubPage.Home) }
+    var query by remember { mutableStateOf("") }
+    val shape = RoundedCornerShape(18.dp)
+    val white = Color(0xFFF5F6FA)
+    val muted = Color(0xFF9BA3B4)
+    val panel = Color(0xF20D111B)
+    val available = when (page) {
+        HubPage.Home -> homeApps.filter { it.folder == null }
+        HubPage.Search -> apps.filter { it.folder == null && (query.isBlank() || it.label.contains(query, true)) }
+        HubPage.Tv -> tvInputs
+        HubPage.Catalog -> apps.filter { entry ->
+            runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_VIDEO }.getOrDefault(false)
+        }
+        HubPage.Kids -> kidsApps.filter { it.folder == null }
+        HubPage.Music -> apps.filter { entry ->
+            runCatching { context.packageManager.getApplicationInfo(entry.packageName, 0).category == ApplicationInfo.CATEGORY_AUDIO }.getOrDefault(false)
+        }
+        HubPage.Apps -> apps.filter { it.folder == null }
+    }
+
+    Box(
+        Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(24.dp),
+    ) {
+        Row(
+            Modifier.fillMaxSize().clip(shape).background(panel).border(1.dp, Color.White.copy(alpha = .12f), shape).padding(22.dp),
+            horizontalArrangement = Arrangement.spacedBy(24.dp),
+        ) {
+            Column(
+                Modifier.width(190.dp).fillMaxHeight().background(Color.White.copy(alpha = .035f), RoundedCornerShape(14.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                BasicText("YAERIAL", style = TextStyle(color = white, fontSize = 17.sp, fontWeight = FontWeight.Bold), modifier = Modifier.padding(start = 12.dp, top = 8.dp, bottom = 16.dp))
+                HubPage.entries.forEach { destination ->
+                    Pressable(
+                        onClick = { page = destination },
+                        focusedScale = 1.035f,
+                        modifier = Modifier.fillMaxWidth().height(43.dp),
+                        label = destination.title,
+                    ) { state ->
+                        Row(
+                            Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+                                .background(if (page == destination) Color(0xFF39445A) else if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent)
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            BasicText(destination.symbol, style = TextStyle(color = if (page == destination) white else muted, fontSize = 21.sp))
+                            BasicText(destination.title, style = TextStyle(color = if (page == destination) white else muted, fontSize = 14.sp, fontWeight = if (page == destination) FontWeight.SemiBold else FontWeight.Normal))
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                Pressable(onClick = onClose, modifier = Modifier.fillMaxWidth().height(42.dp), label = "Закрыть") { state ->
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)).background(if (state.focused) Color.White.copy(alpha = .13f) else Color.Transparent), contentAlignment = Alignment.CenterStart) {
+                        BasicText("←  Закрыть", style = TextStyle(color = muted, fontSize = 14.sp), modifier = Modifier.padding(horizontal = 12.dp))
+                    }
+                }
+            }
+
+            Column(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp)) {
+                BasicText(page.title, style = TextStyle(color = white, fontSize = 29.sp, fontWeight = FontWeight.Bold))
+                BasicText(
+                    when (page) {
+                        HubPage.Home -> "Продолжить работу с приложениями"
+                        HubPage.Search -> "Поиск среди установленных приложений"
+                        HubPage.Tv -> "Источники сигнала, доступные телевизору"
+                        HubPage.Catalog -> "Локальные видеоприложения"
+                        HubPage.Kids -> "Приложения, разрешённые в детском режиме"
+                        HubPage.Music -> "Локальные музыкальные приложения"
+                        HubPage.Apps -> "Все доступные приложения"
+                    },
+                    style = TextStyle(color = muted, fontSize = 13.sp),
+                    modifier = Modifier.padding(top = 6.dp, bottom = 18.dp),
+                )
+                if (page == HubPage.Search) {
+                    val searchShape = RoundedCornerShape(11.dp)
+                    Row(
+                        Modifier.fillMaxWidth().clip(searchShape).background(Color.White.copy(alpha = .08f)).padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BasicText("⌕", style = TextStyle(color = muted, fontSize = 20.sp))
+                        BasicTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            textStyle = TextStyle(color = white, fontSize = 16.sp),
+                            cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
+                            modifier = Modifier.fillMaxWidth().padding(start = 10.dp),
+                            decorationBox = { inner ->
+                                Box {
+                                    if (query.isEmpty()) BasicText("Название приложения…", style = TextStyle(color = muted, fontSize = 15.sp))
+                                    inner()
+                                }
+                            },
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+                if (page == HubPage.Kids && !kidsConfigured) {
+                    HubEmpty("Детский режим не настроен", "Сначала настройте разрешённые приложения в разделе персонализации.")
+                } else if (available.isEmpty()) {
+                    HubEmpty(
+                        when (page) {
+                            HubPage.Tv -> "Нет доступных ТВ-входов"
+                            HubPage.Catalog -> "Видеопровайдеры не найдены"
+                            HubPage.Music -> "Музыкальные приложения не найдены"
+                            HubPage.Search -> "Ничего не найдено"
+                            else -> "Пока нет приложений"
+                        },
+                        when (page) {
+                            HubPage.Tv -> "Телевизор не передал Aerial список источников. Каналы не выдумываем."
+                            HubPage.Catalog, HubPage.Music -> "Здесь появятся приложения, которые система пометила как видео- или аудиоприложения."
+                            else -> "Установленные приложения появятся здесь после обновления списка."
+                        },
+                    )
+                } else {
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(9.dp),
+                    ) {
+                        available.forEach { entry ->
+                            Pressable(
+                                onClick = { onLaunch(entry) },
+                                modifier = Modifier.fillMaxWidth().height(58.dp),
+                                label = "Открыть ${entry.label}",
+                            ) { state ->
+                                Row(
+                                    Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
+                                        .background(if (state.focused) Color(0xFF39445A) else Color.White.copy(alpha = .055f))
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    BasicText(entry.label, style = TextStyle(color = white, fontSize = 16.sp, fontWeight = if (state.focused) FontWeight.SemiBold else FontWeight.Medium))
+                                    Spacer(Modifier.weight(1f))
+                                    BasicText("Открыть  ›", style = TextStyle(color = muted, fontSize = 12.sp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HubEmpty(title: String, detail: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 70.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp),
+    ) {
+        BasicText(title, style = TextStyle(color = Color(0xFFF5F6FA), fontSize = 21.sp, fontWeight = FontWeight.SemiBold))
+        BasicText(detail, style = TextStyle(color = Color(0xFF9BA3B4), fontSize = 14.sp))
+    }
+}

@@ -308,6 +308,7 @@ fun HomeScreen(
     }
 
     var focusedKey by remember { mutableStateOf<String?>(null) }
+    var yaHubOpen by remember { mutableStateOf(false) }
     // Where focus goes when the overlay closes, when that is not the tile it was on. Kept apart
     // from focusedKey: a closing menu hands focus to whatever tile lies under it first.
     var focusAfterOverlay by remember { mutableStateOf<String?>(null) }
@@ -487,7 +488,9 @@ fun HomeScreen(
         }
     }
 
-    BackHandler(enabled = overlay == Overlay.None && moving == null) {
+    BackHandler(enabled = yaHubOpen) { yaHubOpen = false }
+
+    BackHandler(enabled = overlay == Overlay.None && moving == null && !yaHubOpen) {
         // tvOS: Back from inside the grid returns to the top row; Back on the top row starts the
         // screensaver. A grid scrolled by touch counts as being inside it.
         val scrolled = dragged && scroll.value > 1f
@@ -524,6 +527,7 @@ fun HomeScreen(
                 }
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.nativeKeyEvent.keyCode) {
+                    NativeKeyEvent.KEYCODE_GUIDE -> { yaHubOpen = true; true }
                     NativeKeyEvent.KEYCODE_MENU -> {
                         if (kidsLock != null) return@onPreviewKeyEvent true
                         // On an app tile, Menu opens that app's menu (AppTile): remotes whose held
@@ -1167,6 +1171,21 @@ fun HomeScreen(
         )
 
         NoticeBanner(vm.notice, Modifier.align(Alignment.TopCenter).padding(top = 24.dp), vm.noticeGlyph)
+
+        if (yaHubOpen && !vm.screensaverVisible && overlay == Overlay.None) {
+            YaOSHub(
+                apps = app.orchard.tv.apps.AppCatalog.loaded,
+                homeApps = apps,
+                tvInputs = vm.shownSources.map { app.orchard.tv.apps.sourceEntry(appContext, it) },
+                kidsApps = vm.kidsCandidates.filter { it.key in app.orchard.tv.settings.Restricted.allowed },
+                kidsConfigured = vm.kidsCandidates.isNotEmpty(),
+                onLaunch = { entry ->
+                    yaHubOpen = false
+                    onLaunch(entry, null)
+                },
+                onClose = { yaHubOpen = false },
+            )
+        }
 
         Screensaver(visible = vm.screensaverVisible, apps = apps, now = now, skips = vm.screensaverSkips, carry = when {
                 filmSaver -> if (Wallpapers.isVideo()) SaverCarry.Video(homeVideo) else SaverCarry.Film(liveFilm)
