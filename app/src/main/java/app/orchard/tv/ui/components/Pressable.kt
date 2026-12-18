@@ -126,6 +126,7 @@ fun Pressable(
                 )
             }
             .onKeyEvent { e ->
+                if (!enabled) return@onKeyEvent false
                 if (onKey?.invoke(e) == true) return@onKeyEvent true
                 if (!e.isSelect()) return@onKeyEvent false
                 when (e.type) {
@@ -155,7 +156,10 @@ fun Pressable(
                 role = Role.Button
                 label?.let { contentDescription = it }
                 if (!enabled) disabled()
-                onClick { Sounds.select(); click(); true }
+                onClick {
+                    if (!enabled) false
+                    else { Sounds.select(); click(); true }
+                }
             }
             .focusable(enabled)
             // After the focusable: the bounds a scroll container brings into view are then the
