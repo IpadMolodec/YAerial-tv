@@ -110,6 +110,8 @@ internal fun YaOSHub(
         HubPage.Apps -> apps.filter { it.folder == null }
     }
     val cardFocusRequesters = remember(available) { List(available.size) { FocusRequester() } }
+    val gridScrollState = rememberScrollState()
+    LaunchedEffect(page, query) { gridScrollState.scrollTo(0) }
 
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color(0xD9000000)).zIndex(20f).padding(16.dp),
@@ -191,7 +193,12 @@ internal fun YaOSHub(
                             singleLine = true,
                             textStyle = TextStyle(color = white, fontSize = 16.sp),
                             cursorBrush = androidx.compose.ui.graphics.SolidColor(white),
-                            modifier = Modifier.weight(1f).focusRequester(searchFocusRequester).padding(start = 10.dp),
+                            modifier = Modifier.weight(1f).focusRequester(searchFocusRequester)
+                                .focusProperties {
+                                    left = navigationFocusRequesters.getValue(HubPage.Search)
+                                    down = cardFocusRequesters.firstOrNull() ?: FocusRequester.Cancel
+                                }
+                                .padding(start = 10.dp),
                             decorationBox = { inner ->
                                 Box {
                                     if (query.isEmpty()) BasicText(context.getString(R.string.hub_search_hint), style = TextStyle(color = muted, fontSize = 15.sp))
@@ -202,7 +209,10 @@ internal fun YaOSHub(
                         if (query.isNotEmpty()) {
                             Pressable(
                                 onClick = { query = "" },
-                                modifier = Modifier.width(34.dp).height(34.dp),
+                                modifier = Modifier.width(34.dp).height(34.dp).focusProperties {
+                                    left = searchFocusRequester
+                                    down = cardFocusRequesters.firstOrNull() ?: FocusRequester.Cancel
+                                },
                                 focusedScale = 1.08f,
                                 label = context.getString(R.string.hub_clear_search),
                             ) { state ->
@@ -243,7 +253,7 @@ internal fun YaOSHub(
                     )
                 } else {
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        Modifier.fillMaxSize().verticalScroll(gridScrollState),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         available.chunked(cardColumns).forEachIndexed { rowIndex, rowEntries ->
@@ -271,7 +281,7 @@ internal fun YaOSHub(
                                                 if (columnIndex < rowEntries.lastIndex) right = cardFocusRequesters[index + 1]
                                                 else right = FocusRequester.Cancel
                                                 if (rowIndex > 0) up = cardFocusRequesters[index - cardColumns]
-                                                else up = FocusRequester.Cancel
+                                                else up = if (page == HubPage.Search) searchFocusRequester else FocusRequester.Cancel
                                                 if (index + cardColumns < available.size) down = cardFocusRequesters[index + cardColumns]
                                                 else down = FocusRequester.Cancel
                                             },
