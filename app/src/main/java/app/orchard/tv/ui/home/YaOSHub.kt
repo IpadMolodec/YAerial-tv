@@ -240,7 +240,9 @@ internal fun YaOSHub(
                                             )
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 BasicText(
-                                                    entry.packageName,
+                                                    entry.source?.let { source ->
+                                                        context.getString(if (source.connected) R.string.hub_source_connected else R.string.hub_source_disconnected)
+                                                    } ?: entry.packageName,
                                                     style = TextStyle(color = muted, fontSize = 10.sp),
                                                     modifier = Modifier.weight(1f),
                                                     maxLines = 1,
